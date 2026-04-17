@@ -8,11 +8,17 @@
 import SwiftUI
 
 struct PhotoItemView: View {
+    let photoName: String
+    
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Image(photoName)
+            .resizable()
+            .scaledToFill()
+            .frame(height: 130)
+            .clipShape(RoundedRectangle(cornerRadius: 4))
     }
 }
 
 #Preview {
-    PhotoItemView()
+    PhotoItemView(photoName: "placeolder")
 }

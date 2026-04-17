@@ -8,11 +8,39 @@
 import SwiftUI
 
 struct RecentsScreen: View {
+    private let columns = [
+        GridItem(.flexible(), spacing: 1),
+        GridItem(.flexible(), spacing: 1),
+        GridItem(.flexible(), spacing: 1)
+    ]
+    
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        NavigationStack {
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 1) {
+                    // TODO: Replace the placeholder
+                    ForEach(1...102, id: \..self) { _ in
+                        PhotoItemView(photoName: "placeholder")
+                    }
+                }
+                .padding(.vertical, 12)
+            }
+            .defaultScrollAnchor(.bottom)
+            .padding(.horizontal, 1)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    RecentsTitleView(totalImages: 4321, isProcessing: false, processedImages: 432)
+                }
+                .sharedBackgroundVisibility(.hidden)
+            }
+        }
     }
 }
 
 #Preview {
-    RecentsScreen()
+    TabView() {
+        Tab("Recents", systemImage: "photo.fill.on.rectangle.fill") {
+            RecentsScreen()
+        }
+    }
 }

@@ -9,13 +9,15 @@ import SwiftUI
 
 struct ContentView: View {
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, kei and rei!")
+        TabView() {
+            Tab("Collections", systemImage: "rectangle.stack.fill") {
+                Text("Collections Page")
+            }
+            
+            Tab("Recents", systemImage: "photo.fill.on.rectangle.fill") {
+                RecentsScreen()
+            }
         }
-        .padding()
     }
 }
 

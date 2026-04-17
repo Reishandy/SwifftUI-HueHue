@@ -9,8 +9,8 @@ import SwiftUI
 
 struct RecentsTitleView: View {
     let totalImages: Int
-    let isProcessing: Bool      // TODO: Change this with VM later
-    let processedImages: Int    // TODO: Change this with VM later
+    let isProcessing: Bool      // TODO: Replace this with VM later
+    let processedImages: Int    // TODO: Replace this with VM later
     
     var body: some View {
         VStack(alignment: .leading) {
