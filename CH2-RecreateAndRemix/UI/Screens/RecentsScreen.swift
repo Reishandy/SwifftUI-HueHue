@@ -23,13 +23,15 @@ struct RecentsScreen: View {
                         PhotoItemView(photoName: "placeholder")
                     }
                 }
-                .padding(.vertical, 12)
+                .padding(.top, 28)
+                .padding(.bottom, 12)
             }
             .defaultScrollAnchor(.bottom)
             .padding(.horizontal, 1)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     RecentsTitleView(totalImages: 4321, isProcessing: false, processedImages: 432)
+                        .padding(.top, 32)
                 }
                 .sharedBackgroundVisibility(.hidden)
             }
