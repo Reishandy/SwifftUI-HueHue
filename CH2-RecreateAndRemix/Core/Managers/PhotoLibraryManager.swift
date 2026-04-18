@@ -11,7 +11,7 @@ import Photos
 
 @MainActor
 @Observable
-class PhotoLibraryManager: NSObject {
+class PhotoLibraryManager: NSObject, PHPhotoLibraryChangeObserver {
     var authStatus: PHAuthorizationStatus = .notDetermined
     var photoSources: [PhotoSource] = []
     
@@ -55,6 +55,30 @@ class PhotoLibraryManager: NSObject {
         }
     }
     
+    /*
+     So,I made this function (override?) nonisoated since the deinit unregister
+     complains that I am handing of the self main actor to a non main actor environment.
+     
+     The warning:
+     Main actor-isolated conformance of 'PhotoLibraryManager' to 'PHPhotoLibraryChangeObserver'
+     cannot be used in nonisolated context; this is an error in the Swift 6 language mode
+     
+     by making this function (from PHPhotoLibraryChangeObserver) nonisolated, I am telling that
+     this function can be accessed outside the main thread (cause it will be accceessed in bg).
+     nonisolated means that it can be run on any thread, and after getting called I will run
+     a task in main actor / thread to fetch the photos which in turns update the list of photos.
+     
+     This is for thread safety.
+     You can read more with the keyword "Swift Concurrency", or just "Swift nonisolated and Tasks"
+     
+     ^ Rei
+     */
+    nonisolated func photoLibraryDidChange(_ changeInstance: PHChange) {
+        Task { @MainActor in
+            self.fetchPhotos()
+        }
+    }
+    
     private func fetchPhotos() {
         let fetchOptions = PHFetchOptions()
         fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
@@ -67,31 +91,5 @@ class PhotoLibraryManager: NSObject {
         }
         
         self.photoSources = fetchedPhotos
-    }
-}
-
-/*
- Doing this for thread safety, since photoLibraryDidChange can be in a bg thread.
- so I am using an extension to let this func live outside the main thread
- and accessed on any thread, and then calling task with main thred to do
- the actual processing after it is triggeed by the bg task.
- 
- This happens because when putting this inside the class / main actor
- and i call the unregisterChangeObserver passing the self main thread
- to a possible bg thread i got a warning since swift 6 is concernded
- about thread safety. since passing a main thread self to a global func
- that is most likely will cause some silent problem with thread stuff.
- (dont wanna deal with it since xcode debugger sucksssss)
- 
- basically doing this just in case...
- 
- ^ Rei
- */
-extension PhotoLibraryManager: PHPhotoLibraryChangeObserver {
-    
-    nonisolated func photoLibraryDidChange(_ changeInstance: PHChange) {
-        Task { @MainActor in
-            self.fetchPhotos()
-        }
     }
 }
