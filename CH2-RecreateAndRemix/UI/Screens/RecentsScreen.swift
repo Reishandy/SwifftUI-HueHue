@@ -89,6 +89,17 @@ struct RecentsScreen: View {
                         .padding(.top, 32)
                 }
                 .sharedBackgroundVisibility(.hidden)
+                
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Add", systemImage: "plus") {
+                        placeholders.append(placeholders.last! + 1)
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Remove", systemImage: "minus") {
+                        _ = placeholders.popLast()
+                    }
+                }
             }
         }
     }
