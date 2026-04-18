@@ -10,9 +10,22 @@
 		8B2C78582F91BCE6005178CE /* CH2-RecreateAndRemix.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "CH2-RecreateAndRemix.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		8B024FB22F9354F600E9FE7F /* Exceptions for "CH2-RecreateAndRemix" folder in "CH2-RecreateAndRemix" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 8B2C78572F91BCE6005178CE /* CH2-RecreateAndRemix */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		8B2C785A2F91BCE6005178CE /* CH2-RecreateAndRemix */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				8B024FB22F9354F600E9FE7F /* Exceptions for "CH2-RecreateAndRemix" folder in "CH2-RecreateAndRemix" target */,
+			);
 			path = "CH2-RecreateAndRemix";
 			sourceTree = "<group>";
 		};
@@ -256,6 +269,8 @@
 				DEVELOPMENT_TEAM = 6H8PJSZGXA;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "CH2-RecreateAndRemix/Info.plist";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need access to your photos to display and categorize them in our custom gallery.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -289,6 +304,8 @@
 				DEVELOPMENT_TEAM = 6H8PJSZGXA;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "CH2-RecreateAndRemix/Info.plist";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need access to your photos to display and categorize them in our custom gallery.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
