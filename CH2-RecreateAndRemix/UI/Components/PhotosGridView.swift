@@ -44,6 +44,8 @@ struct PhotosGridView: View {
                  This behaviour only happens if the photoImages covers the whole screen.
                  if not, then the scroll would be still on the top and we can still see
                  the inequal bottom row (eg. we can only see 1 item)
+                 
+                 ^ Rei
                  */
                 if missingItems > 0 && isAtBottom && isSafeToPadd {
                     ForEach(0..<missingItems, id: \.self) { _ in
