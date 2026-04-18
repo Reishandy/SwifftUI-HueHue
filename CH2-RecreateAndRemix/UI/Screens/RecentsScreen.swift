@@ -25,7 +25,6 @@ struct RecentsScreen: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    // TODO: Replace the placeholder
                     RecentsTitleView(
                         totalImages: photoManager.photoSources.count,
                         isProcessing: false,
