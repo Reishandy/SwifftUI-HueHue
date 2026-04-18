@@ -18,7 +18,7 @@ struct RecentsScreen: View {
                 case .notDetermined, .restricted, .denied:
                     PhotosAccessDeniedView()
                 case .authorized, .limited:
-                    PhotosGridView(photoSources: photoManager.photoSources)
+                    PhotosGridView(photoSources: photoManager.photoSources.reversed())
                 @unknown default:
                     Text("Unknown Error")
                 }

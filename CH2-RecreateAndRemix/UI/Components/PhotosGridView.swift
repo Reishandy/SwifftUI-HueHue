@@ -25,7 +25,7 @@ struct PhotosGridView: View {
         photoSources.count >= 18
     }
     private var photoItemHeight: CGFloat = 130
-    private var missingItems: Int {  // TODO: Replace the placeholder
+    private var missingItems: Int {
         (3 - (photoSources.count % 3)) % 3
     }
     
@@ -58,9 +58,15 @@ struct PhotosGridView: View {
                     }
                 }
                 
-                // TODO: Replace placeholder
-                ForEach(photoSources, id: \.self) { photoSource in
-                    PhotoItemView(photoName: "placeholder", height: photoItemHeight)
+                ForEach(photoSources) { photoSource in
+                    // Using opportunistic for thumbnail
+                    // 300x300 seems to be a decent size
+                    PhotoItemView(
+                        photoSource: photoSource,
+                        frameHeight: photoItemHeight,
+                        assetDeliveryMode: .opportunistic,
+                        assetTargetSize: CGSize(width: 300, height: 300)
+                    )
                         .id(photoSource)
                         .onAppear {
                             if photoSource == photoSources.last {
@@ -95,11 +101,11 @@ struct PhotosGridView: View {
 }
 
 #Preview {
-    let mockPhotos = (1...67).map { id in
+    let mockPhotos = (1...100).map { id in
         PhotoSource.dummy(UIImage(named: "placeholder")!, String(id))
     }
     
     PhotosGridView(
-        photoSources: mockPhotos
+        photoSources: mockPhotos.reversed()
     )
 }

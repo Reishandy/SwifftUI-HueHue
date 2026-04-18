@@ -41,6 +41,7 @@ class PhotoLibraryManager {
         }
     }
     
+    // TODO: Make this update when new photo is added
     private func fetchPhotos() {
         let fetchOptions = PHFetchOptions()
         fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
