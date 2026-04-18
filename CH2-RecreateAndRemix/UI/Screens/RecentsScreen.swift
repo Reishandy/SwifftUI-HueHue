@@ -31,16 +31,20 @@ struct RecentsScreen: View {
         NavigationStack {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 1) {
-                    // This is for making the grid top and bottom always stays at 3x3 / full
-                    // by adding an invinsible element at the top of the grid
-                    // only when the lastitem is visible (ie. we are at the bottom of the grid)
-                    // This behaviour only happens if the photoImages covers the whole screen
-                    // if not, then the scroll would be still on the top
-                    // and we can still see the inequal bottom row (eg. we can only see 1 item)
-                    // TODO: WARNING! There is a known critical bug
-                    // where the app will crash if the user repeatedly scroll up to down
-                    // in quick succession when the item is more than 18 but is a small number
-                    // like 19-23, this happens very rarely in real usage scenario
+                    /*
+                     This is for making the grid top and bottom always stays at 3x3 / full
+                     by adding an invinsible element at the top of the grid
+                     only when the lastitem is visible (ie. we are at the bottom of the grid).
+                     
+                     This behaviour only happens if the photoImages covers the whole screen.
+                     if not, then the scroll would be still on the top and we can still see
+                     the inequal bottom row (eg. we can only see 1 item)
+                     */
+                    /* TODO: WARNING! There is a known critical bug
+                     where the app will crash if the user repeatedly scroll up to down
+                     in quick succession when the item is more than 18 but is a small number
+                     like 19-23, this happens very rarely in real usage scenario
+                     */
                     if missingItems > 0 && isAtBottom && isPhotosFillsScreen {
                         // -2 to prevent ID collision
                         ForEach(-2..<missingItems-2, id: \.self) { _ in
