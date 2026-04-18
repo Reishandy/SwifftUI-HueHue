@@ -9,7 +9,7 @@ import SwiftUI
 import Photos
 
 struct PhotosGridView: View {
-    let assets: [PHAsset]
+    let photoSources: [PhotoSource]
     
     @State private var isAtBottom: Bool = true
     @State private var position: ScrollPosition = ScrollPosition()
@@ -22,15 +22,15 @@ struct PhotosGridView: View {
     private var isPhotosFillsScreen: Bool {
         // 18 Items will excatly cover all the screen
         // if each photo item's height is excatly 130
-        assets.count >= 18
+        photoSources.count >= 18
     }
     private var photoItemHeight: CGFloat = 130
     private var missingItems: Int {  // TODO: Replace the placeholder
-        (3 - (assets.count % 3)) % 3
+        (3 - (photoSources.count % 3)) % 3
     }
     
-    init(assets: [PHAsset]) {
-        self.assets = assets
+    init(photoSources: [PhotoSource]) {
+        self.photoSources = photoSources
     }
     
     var body: some View {
@@ -59,16 +59,16 @@ struct PhotosGridView: View {
                 }
                 
                 // TODO: Replace placeholder
-                ForEach(assets, id: \.self) { asset in
-                    PhotoItemView(photoName: "placeholder", height: 130)
-                        .id(asset)
+                ForEach(photoSources, id: \.self) { photoSource in
+                    PhotoItemView(photoName: "placeholder", height: photoItemHeight)
+                        .id(photoSource)
                         .onAppear {
-                            if asset == assets.last {
+                            if photoSource == photoSources.last {
                                 isAtBottom = true
                             }
                         }
                         .onDisappear {
-                            if asset == assets.last {
+                            if photoSource == photoSources.last {
                                 isAtBottom = false
                             }
                         }
@@ -86,7 +86,7 @@ struct PhotosGridView: View {
                 position.scrollTo(edge: .bottom)
             }
         }
-        .onChange(of: assets.count) {
+        .onChange(of: photoSources.count) {
             withAnimation {
                 position.scrollTo(edge: .bottom)
             }
@@ -95,7 +95,11 @@ struct PhotosGridView: View {
 }
 
 #Preview {
+    let mockPhotos = (1...67).map { id in
+        PhotoSource.dummy(UIImage(named: "placeholder")!, String(id))
+    }
+    
     PhotosGridView(
-        assets: []
+        photoSources: mockPhotos
     )
 }

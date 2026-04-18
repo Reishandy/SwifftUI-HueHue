@@ -13,9 +13,9 @@ import Photos
 @Observable
 class PhotoLibraryManager {
     var authStatus: PHAuthorizationStatus = .notDetermined
-    var assets: [PHAsset] = []
+    var photoSources: [PhotoSource] = []
     
-    init(statusOverride: PHAuthorizationStatus? = nil) {
+    init(statusOverride: PHAuthorizationStatus? = nil, photoSourcesOverride: [PhotoSource]? = nil) {
         // Status override for Preview, needs to be careful with this!
         if let statusOverride {
             self.authStatus = statusOverride
@@ -23,7 +23,9 @@ class PhotoLibraryManager {
             self.authStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
         }
         
-        if authStatus == .authorized || authStatus == .limited {
+        if let photoSourcesOverride {
+            self.photoSources = photoSourcesOverride
+        } else if authStatus == .authorized || authStatus == .limited {
             self.fetchPhotos()
         }
     }
@@ -45,11 +47,11 @@ class PhotoLibraryManager {
         
         let fetchResult = PHAsset.fetchAssets(with: .image, options: fetchOptions)
         
-        var fetchedAssets: [PHAsset] = []
+        var fetchedPhotos: [PhotoSource] = []
         fetchResult.enumerateObjects { asset, _, _ in
-            fetchedAssets.append(asset)
+            fetchedPhotos.append(.real(asset))
         }
         
-        self.assets = fetchedAssets
+        self.photoSources = fetchedPhotos
     }
 }

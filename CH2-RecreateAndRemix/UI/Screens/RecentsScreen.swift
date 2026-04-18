@@ -18,7 +18,7 @@ struct RecentsScreen: View {
                 case .notDetermined, .restricted, .denied:
                     PhotosAccessDeniedView()
                 case .authorized, .limited:
-                    PhotosGridView(assets: photoManager.assets)
+                    PhotosGridView(photoSources: photoManager.photoSources)
                 @unknown default:
                     Text("Unknown Error")
                 }
@@ -27,7 +27,7 @@ struct RecentsScreen: View {
                 ToolbarItem(placement: .topBarLeading) {
                     // TODO: Replace the placeholder
                     RecentsTitleView(
-                        totalImages: photoManager.assets.count,
+                        totalImages: photoManager.photoSources.count,
                         isProcessing: false,
                         processedImages: 432
                     )
@@ -40,7 +40,10 @@ struct RecentsScreen: View {
 }
 
 #Preview {
-    let previewManager = PhotoLibraryManager(statusOverride: .authorized)
+    let mockPhotos = (1...67).map { id in
+        PhotoSource.dummy(UIImage(named: "placeholder")!, String(id))
+    }
+    let previewManager = PhotoLibraryManager(statusOverride: .authorized, photoSourcesOverride: mockPhotos)
     
     TabView() {
         Tab("Recents", systemImage: "photo.fill.on.rectangle.fill") {
