@@ -1,5 +1,5 @@
 //
-//  PhotoAccessDeniedView.swift
+//  PhotosAccessDeniedView.swift
 //  CH2-RecreateAndRemix
 //
 //  Created by Muhammad Akbar Reishandy on 18/04/26.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct PhotoAccessDeniedView: View {
+struct PhotosAccessDeniedView: View {
     var body: some View {
         VStack(spacing: 24) {
             Image(systemName: "photo.trianglebadge.exclamationmark")
@@ -15,11 +15,11 @@ struct PhotoAccessDeniedView: View {
                 .opacity(0.5)
             
             VStack(spacing: 8) {
-                Text("Photo Access Denied")
+                Text("Photos Access Denied")
                     .font(.title2)
                     .bold()
                 
-                Text("Please allow us access in Settings so that we can do our magic!.")
+                Text("Please allow Photos access in Settings so that we can do our magic!.")
                     .opacity(0.5)
                     .multilineTextAlignment(.center)
             }
@@ -37,5 +37,5 @@ struct PhotoAccessDeniedView: View {
 }
 
 #Preview {
-    PhotoAccessDeniedView()
+    PhotosAccessDeniedView()
 }

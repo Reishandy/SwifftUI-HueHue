@@ -6,8 +6,11 @@
 //
 
 import SwiftUI
+import Photos
 
 struct ContentView: View {
+    @Environment(PhotoLibraryManager.self) private var photoManager
+    
     var body: some View {
         TabView() {
             Tab("Collections", systemImage: "rectangle.stack.fill") {
@@ -18,9 +21,17 @@ struct ContentView: View {
                 RecentsScreen()
             }
         }
+        .task {
+            if photoManager.authStatus == .notDetermined {
+                await photoManager.requestPermission()
+            }
+        }
     }
 }
 
 #Preview {
+    let previewManager = PhotoLibraryManager(statusOverride: .authorized)
+    
     ContentView()
+        .environment(previewManager)
 }
