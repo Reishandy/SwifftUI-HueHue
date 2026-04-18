@@ -30,7 +30,13 @@ struct ContentView: View {
 }
 
 #Preview {
-    let previewManager = PhotoLibraryManager(statusOverride: .authorized)
+    let mockPhotos = (1...67).map { id in
+        PhotoSource.dummy(UIImage(named: "placeholder")!, String(id))
+    }
+    let previewManager = PhotoLibraryManager(
+        statusOverride: .authorized,
+        photoSourcesOverride: mockPhotos
+    )
     
     ContentView()
         .environment(previewManager)
