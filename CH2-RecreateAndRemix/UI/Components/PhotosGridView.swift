@@ -14,15 +14,12 @@ struct PhotosGridView: View {
     @State private var isAtBottom: Bool = true
     @State private var position: ScrollPosition = ScrollPosition()
     
-    private let columns: [GridItem] = [
-        GridItem(.flexible(), spacing: 1),
-        GridItem(.flexible(), spacing: 1),
-        GridItem(.flexible(), spacing: 1)
-    ]
-    private var isPhotosFillsScreen: Bool {
+    private var isSafeToPadd: Bool {
         // 18 Items will excatly cover all the screen
         // if each photo item's height is excatly 130
-        photoSources.count >= 18
+        // add additional 6 item to make it safe from
+        // swiftui layout infinite loop render
+        photoSources.count >= 18 + 6
     }
     private var photoItemHeight: CGFloat = 130
     private var missingItems: Int {
@@ -30,12 +27,15 @@ struct PhotosGridView: View {
     }
     
     init(photoSources: [PhotoSource]) {
-        self.photoSources = photoSources
+        self.photoSources = photoSources.reversed()
     }
     
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 1) {
+            LazyVGrid(
+                columns: Array(repeating: GridItem(.flexible(), spacing: 1),count: 3),
+                spacing: 1
+            ) {
                 /*
                  This is for making the grid top and bottom always stays at 3x3 / full
                  by adding an invinsible element at the top of the grid
@@ -45,14 +45,8 @@ struct PhotosGridView: View {
                  if not, then the scroll would be still on the top and we can still see
                  the inequal bottom row (eg. we can only see 1 item)
                  */
-                /* TODO: WARNING! There is a known critical bug
-                 where the app will crash if the user repeatedly scroll up to down
-                 in quick succession when the item is more than 18 but is a small number
-                 like 19-23, this happens very rarely in real usage scenario
-                 */
-                if missingItems > 0 && isAtBottom && isPhotosFillsScreen {
-                    // -2 to prevent ID collision
-                    ForEach(-2..<missingItems-2, id: \.self) { _ in
+                if missingItems > 0 && isAtBottom && isSafeToPadd {
+                    ForEach(0..<missingItems, id: \.self) { _ in
                         Color.clear
                             .aspectRatio(1, contentMode: .fit)
                     }
@@ -106,6 +100,6 @@ struct PhotosGridView: View {
     }
     
     PhotosGridView(
-        photoSources: mockPhotos.reversed()
+        photoSources: mockPhotos
     )
 }
