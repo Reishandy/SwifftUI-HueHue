@@ -83,7 +83,6 @@ struct RecentsScreen: View {
 
 #Preview("Empty Photos") {
     let previewManager = PhotoLibraryManager(
-        statusOverride: .authorized,
         photoSourcesOverride: []
     )
     
