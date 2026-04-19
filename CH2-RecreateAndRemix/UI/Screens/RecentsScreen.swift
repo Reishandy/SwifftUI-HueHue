@@ -19,7 +19,7 @@ struct RecentsScreen: View {
                     EmptyStateView(
                         iconName: "photo.trianglebadge.exclamationmark",
                         title: "Photos Access Denied",
-                        description: "Please allow Photos access in Settings so that we can do our magic!.",
+                        description: "Please allow Photos access in Settings so that we can do our magic!",
                         action: {
                             if let url = URL(string: UIApplication.openSettingsURLString) {
                                 UIApplication.shared.open(url)
