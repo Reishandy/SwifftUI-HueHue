@@ -60,10 +60,7 @@ struct RecentsScreen: View {
     let mockPhotos = (1...67).map { id in
         PhotoSource.dummy(UIImage(named: "placeholder")!, String(id))
     }
-    let previewManager = PhotoLibraryManager(
-        statusOverride: .authorized,
-        photoSourcesOverride: mockPhotos
-    )
+    let previewManager = PhotoLibraryManager(photoSourcesOverride: mockPhotos)
     
     TabView() {
         Tab("Recents", systemImage: "photo.fill.on.rectangle.fill") {
