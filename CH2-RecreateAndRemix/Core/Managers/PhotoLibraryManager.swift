@@ -15,44 +15,50 @@ class PhotoLibraryManager: NSObject, PHPhotoLibraryChangeObserver {
     var authStatus: PHAuthorizationStatus = .notDetermined
     var photoSources: [PhotoSource] = []
     
-    init(statusOverride: PHAuthorizationStatus? = nil, photoSourcesOverride: [PhotoSource]? = nil) {
+    init(photoSourcesOverride: [PhotoSource]? = nil) {
         super.init()
         
         // Status override for Preview, needs to be careful with this!
-        if let statusOverride {
-            self.authStatus = statusOverride
-        } else {
-            self.authStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
-        }
-        
         if let photoSourcesOverride {
+            self.authStatus = .authorized
             self.photoSources = photoSourcesOverride
-        } else if authStatus == .authorized || authStatus == .limited {
-            self.fetchPhotos()
+            return
         }
         
-        // Safety so that it is not called when on preview
-        if statusOverride == nil || photoSourcesOverride == nil {
-            if authStatus == .authorized || authStatus == .limited {
-                self.fetchPhotos()
+        Task {
+            self.authStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+            
+            if self.authStatus == .notDetermined {
+                self.authStatus = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
+            }
+            
+            if self.authStatus == .authorized || self.authStatus == .limited {
                 PHPhotoLibrary.shared().register(self)
+                
+                /*
+                 I am making the fetchPhotos returns the fetched values instead of setting it
+                 itself. why? because I can make the fucntion nonisolated to then run it on a
+                 background task and await the result before setting the photoSources.
+                 
+                 Doing this because while the fetch PHasset is fast, the enumerateObjects could
+                 block the main thread if the photos is a lot even for a few hundred miliseconds.
+                 by letting it run on background thread then it won't block the main thread.
+                 
+                 P.S. the priority .userInitiated means that this is very high priority
+                 
+                 ^ Rei
+                 */
+                let fetchResult = await Task.detached(priority: .userInitiated) {
+                    return self.fetchPhotos()
+                }.value
+                
+                self.photoSources = fetchResult
             }
         }
     }
     
     deinit {
         PHPhotoLibrary.shared().unregisterChangeObserver(self)
-    }
-    
-    func requestPermission() async {
-        if authStatus == .notDetermined {
-            let newStatus = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
-            self.authStatus = newStatus
-            
-            if newStatus == .authorized || newStatus == .limited {
-                self.fetchPhotos()
-            }
-        }
     }
     
     /*
@@ -71,15 +77,19 @@ class PhotoLibraryManager: NSObject, PHPhotoLibraryChangeObserver {
      This is for thread safety.
      You can read more with the keyword "Swift Concurrency", or just "Swift nonisolated and Tasks"
      
+     P.S. this is the first time I encountered nonisolated so hence why the explanation is here :3
+     
      ^ Rei
      */
     nonisolated func photoLibraryDidChange(_ changeInstance: PHChange) {
+        let fetchResult = self.fetchPhotos()
+        
         Task { @MainActor in
-            self.fetchPhotos()
+            self.photoSources = fetchResult
         }
     }
     
-    private func fetchPhotos() {
+    private nonisolated func fetchPhotos() -> [PhotoSource] {
         let fetchOptions = PHFetchOptions()
         fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
         
@@ -90,6 +100,6 @@ class PhotoLibraryManager: NSObject, PHPhotoLibraryChangeObserver {
             fetchedPhotos.append(.real(asset))
         }
         
-        self.photoSources = fetchedPhotos
+        return fetchedPhotos
     }
 }
