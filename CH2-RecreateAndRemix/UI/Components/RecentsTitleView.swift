@@ -9,8 +9,19 @@ import SwiftUI
 
 struct RecentsTitleView: View {
     let totalImages: Int
-    let isProcessing: Bool      // TODO: Replace this with VM later
-    let processedImages: Int    // TODO: Replace this with VM later
+    let processedImages: Int
+    let isSynchng: Bool
+    let isProcessing: Bool
+    
+    private var subtitleText: String {
+        if isProcessing {
+            "Categorizing images \(processedImages)/\(totalImages)"
+        } else if isSynchng {
+            "Synching metadata"
+        } else {
+            "\(totalImages) Images"
+        }
+    }
     
     var body: some View {
         VStack(alignment: .leading) {
@@ -20,27 +31,53 @@ struct RecentsTitleView: View {
                 .fixedSize()
             
             HStack {
-                Text(isProcessing ? "Categorizing images \(processedImages)/\(totalImages)" : "\(totalImages) Images")
+                Text(subtitleText)
                     .opacity(0.6)
                     .fixedSize()
+                    .contentTransition(.interpolate)
                 
-                if isProcessing {
-                    ProgressView()
+                if isSynchng {
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .symbolEffect(.rotate, options: .speed(0.8))
+                        .opacity(0.6)
+                        .font(.caption)
+                        .transition(.opacity.combined(with: .scale))
+                } else if isProcessing {
+                    Image(systemName: "square.grid.2x2")
+                        .symbolEffect(.bounce.down, options: .repeat(.periodic(delay: 0.5)))
+                        .opacity(0.6)
+                        .transition(.opacity.combined(with: .scale))
                 }
             }
             .padding(.top, -20)
+            .animation(.easeInOut, value: subtitleText)
         }
     }
 }
 
+#Preview("Synching") {
+    RecentsTitleView(
+        totalImages: 4321,
+        processedImages: 432,
+        isSynchng: true,
+        isProcessing: false
+    )
+}
+
 #Preview("Processing") {
     RecentsTitleView(
-        totalImages: 4321, isProcessing: true, processedImages: 347
+        totalImages: 4321,
+        processedImages: 432,
+        isSynchng: false,
+        isProcessing: true
     )
 }
 
 #Preview("Static") {
     RecentsTitleView(
-        totalImages: 4321, isProcessing: false, processedImages: 347
+        totalImages: 4321,
+        processedImages: 432,
+        isSynchng: false,
+        isProcessing: false
     )
 }

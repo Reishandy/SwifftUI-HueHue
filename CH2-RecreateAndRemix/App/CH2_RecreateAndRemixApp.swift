@@ -15,6 +15,7 @@ struct CH2_RecreateAndRemixApp: App {
         WindowGroup {
             ContentView()
                 .environment(appStateManager.photoLibraryManager)
+                .environment(appStateManager.metadataSyncManager)
         }
     }
 }

@@ -12,11 +12,24 @@ import Photos
 @Observable
 class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
     let photoLibraryManager: PhotoLibraryManager
+    let metadataSyncManager: MetadataSyncManager
     
     override init() {
         self.photoLibraryManager = PhotoLibraryManager()
+        self.metadataSyncManager = MetadataSyncManager()
         
         super.init()
+        
+        Task {
+            // Check every app load
+            await photoLibraryManager.checkAndRequestAccess()
+            
+            if self.photoLibraryManager.authStatus == .authorized || self.photoLibraryManager.authStatus == .limited {
+                let fetchedPhotoSources = await self.photoLibraryManager.fetchPhotos()
+                
+                await self.metadataSyncManager.syncMetadata(photoSources: fetchedPhotoSources)
+            }
+        }
         
         PHPhotoLibrary.shared().register(self)
     }
@@ -47,7 +60,9 @@ class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
      */
     nonisolated func photoLibraryDidChange(_ changeInstance: PHChange) {
         Task { @MainActor in
-            await self.photoLibraryManager.fetchPhotos()
+            let fetchedPhotoSources = await self.photoLibraryManager.fetchPhotos()
+            
+            await self.metadataSyncManager.syncMetadata(photoSources: fetchedPhotoSources)
         }
     }
 }
