@@ -9,12 +9,12 @@ import SwiftUI
 
 @main
 struct CH2_RecreateAndRemixApp: App {
-    @State private var photoManager = PhotoLibraryManager()
+    @State private var appStateManager: AppStateManager = AppStateManager()
     
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environment(photoManager)
+                .environment(appStateManager.photoLibraryManager)
         }
     }
 }
