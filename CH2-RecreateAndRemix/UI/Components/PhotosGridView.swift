@@ -14,7 +14,7 @@ struct PhotosGridView: View {
     let columnCount: Int
     let photoItemHeight: CGFloat
     
-    @State private var shouldPad: Bool = true
+    @State private var shouldPad: Bool = false
     @State private var position: ScrollPosition = ScrollPosition()
     
     private var columns: [GridItem] {
@@ -32,8 +32,8 @@ struct PhotosGridView: View {
          above is for isReversed, if not then we place thre trigger
          at the 2nd to last row first column.
          */
-        let targetVisualIndex = isReversed ? (columnCount * 2) - 1 : (photoSources.count - 1) - (columnCount * 2)
-        let calculatedIndex = targetVisualIndex - missingItems
+        let targetVisualIndex = isReversed ? (columnCount * 2) - 1 : (photoSources.count - 1) - columnCount - 2
+        let calculatedIndex = isReversed ? targetVisualIndex - missingItems : targetVisualIndex + missingItems
         
         // Ensure index out bound not happening
         return max(0, min(calculatedIndex, photoSources.count - 1))
@@ -84,7 +84,9 @@ struct PhotosGridView: View {
                  trigger on the middle of the grid since it is statistically the less amount
                  of time spent there and user will scroll fast and they won't notice.
                  
-                 If we decided to
+                 UPDATE:
+                 I made this support both reversed and non reversed layot by basically
+                 reversing the math, trigger index, and trigger action.
                  
                  ^ Rei
                  */
@@ -115,6 +117,13 @@ struct PhotosGridView: View {
                             shouldPad = isReversed ? true : false
                         }
                     }
+                    .overlay {
+                        if photoSource == photoSources[triggerIndex] {
+                            Image(systemName: "plus")
+                                .font(.largeTitle)
+                                .foregroundStyle(.black)
+                        }
+                    }
                 }
             }
             .scrollTargetLayout()
@@ -140,12 +149,12 @@ struct PhotosGridView: View {
 }
 
 #Preview {
-    let mockPhotos = (1...100).map { id in
+    let mockPhotos = (1...31).map { id in
         PhotoSource.dummy(UIImage(named: "placeholder")!, String(id))
     }
     
     PhotosGridView(
         photoSources: mockPhotos,
-        isReversed: false
+        isReversed: true
     )
 }
