@@ -35,7 +35,7 @@ struct RecentsScreen: View {
                             description: "Take a few photos, or screenshot this page!"
                         )
                     } else {
-                        PhotosGridView(photoSources: photoManager.photoSources)
+                        PhotosGridView(photoSources: photoManager.photoSources, isReversed: true)
                     }
                 @unknown default:
                     Text("Unknown Error")
