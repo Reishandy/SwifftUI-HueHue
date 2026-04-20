@@ -11,32 +11,34 @@ import Photos
 
 @MainActor
 @Observable
-class PhotoLibraryManager: NSObject {
+class PhotoLibraryManager: NSObject, PHPhotoLibraryChangeObserver {
     var authStatus: PHAuthorizationStatus = .notDetermined
     var photoSources: [PhotoSource] = []
+    var loadTask: Task<Void, Never>?
     
-    init(statusOverride: PHAuthorizationStatus? = nil, photoSourcesOverride: [PhotoSource]? = nil) {
+    init(photoSourcesOverride: [PhotoSource]? = nil) {
         super.init()
         
         // Status override for Preview, needs to be careful with this!
-        if let statusOverride {
-            self.authStatus = statusOverride
-        } else {
-            self.authStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
-        }
-        
         if let photoSourcesOverride {
+            self.authStatus = .authorized
             self.photoSources = photoSourcesOverride
-        } else if authStatus == .authorized || authStatus == .limited {
-            self.fetchPhotos()
+            return
         }
         
-        // Safety so that it is not called when on preview
-        if statusOverride == nil || photoSourcesOverride == nil {
-            if authStatus == .authorized || authStatus == .limited {
-                self.fetchPhotos()
-                PHPhotoLibrary.shared().register(self)
-            }
+        /*
+         Doing this because we need to have the result later on on the sync class.
+         so the sync class can wait until we finally get the result instead of running of
+         with emptyphotoSources.
+         
+         basically we are saving the task to a variable that can be observed and waited
+         by ohters outside of this class. Other class that needs the photos can do
+         await manager.loadTask?.value
+         
+         ^ Rei
+         */
+        self.loadTask = Task {
+            await self.requestAccessAndFetch()
         }
     }
     
@@ -44,18 +46,66 @@ class PhotoLibraryManager: NSObject {
         PHPhotoLibrary.shared().unregisterChangeObserver(self)
     }
     
-    func requestPermission() async {
-        if authStatus == .notDetermined {
-            let newStatus = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
-            self.authStatus = newStatus
-            
-            if newStatus == .authorized || newStatus == .limited {
-                self.fetchPhotos()
-            }
+    /*
+     So,I made this function (override?) nonisoated since the deinit unregister
+     complains that I am handing of the self main actor to a non main actor environment.
+     
+     The warning:1
+     Main actor-isolated conformance of 'PhotoLibraryManager' to 'PHPhotoLibraryChangeObserver'
+     cannot be used in nonisolated context; this is an error in the Swift 6 language mode
+     
+     by making this function (from PHPhotoLibraryChangeObserver) nonisolated, I am telling that
+     this function can be accessed outside the main thread (cause it will be accceessed in bg).
+     nonisolated means that it can be run on any thread, and after getting called I will run
+     a task in main actor / thread to fetch the photos which in turns update the list of photos.
+     
+     This is for thread safety.
+     You can read more with the keyword "Swift Concurrency", or just "Swift nonisolated and Tasks"
+     
+     P.S. this is the first time I encountered nonisolated so hence why the explanation is here :3
+     
+     ^ Rei
+     */
+    nonisolated func photoLibraryDidChange(_ changeInstance: PHChange) {
+        let fetchResult = self.fetchPhotos()
+        
+        Task { @MainActor in
+            self.photoSources = fetchResult
         }
     }
     
-    private func fetchPhotos() {
+    private func requestAccessAndFetch() async {
+        self.authStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+        
+        if self.authStatus == .notDetermined {
+            self.authStatus = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
+        }
+        
+        if self.authStatus == .authorized || self.authStatus == .limited {
+            PHPhotoLibrary.shared().register(self)
+            
+            /*
+             I am making the fetchPhotos returns the fetched values instead of setting it
+             itself. why? because I can make the fucntion nonisolated to then run it on a
+             background task and await the result before setting the photoSources.
+             
+             Doing this because while the fetch PHasset is fast, the enumerateObjects could
+             block the main thread if the photos is a lot even for a few hundred miliseconds.
+             by letting it run on background thread then it won't block the main thread.
+             
+             P.S. the priority .userInitiated means that this is very high priority
+             
+             ^ Rei
+             */
+            let fetchResult = await Task.detached(priority: .userInitiated) {
+                return self.fetchPhotos()
+            }.value
+            
+            self.photoSources = fetchResult
+        }
+    }
+    
+    private nonisolated func fetchPhotos() -> [PhotoSource] {
         let fetchOptions = PHFetchOptions()
         fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
         
@@ -66,32 +116,6 @@ class PhotoLibraryManager: NSObject {
             fetchedPhotos.append(.real(asset))
         }
         
-        self.photoSources = fetchedPhotos
-    }
-}
-
-/*
- Doing this for thread safety, since photoLibraryDidChange can be in a bg thread.
- so I am using an extension to let this func live outside the main thread
- and accessed on any thread, and then calling task with main thred to do
- the actual processing after it is triggeed by the bg task.
- 
- This happens because when putting this inside the class / main actor
- and i call the unregisterChangeObserver passing the self main thread
- to a possible bg thread i got a warning since swift 6 is concernded
- about thread safety. since passing a main thread self to a global func
- that is most likely will cause some silent problem with thread stuff.
- (dont wanna deal with it since xcode debugger sucksssss)
- 
- basically doing this just in case...
- 
- ^ Rei
- */
-extension PhotoLibraryManager: PHPhotoLibraryChangeObserver {
-    
-    nonisolated func photoLibraryDidChange(_ changeInstance: PHChange) {
-        Task { @MainActor in
-            self.fetchPhotos()
-        }
+        return fetchedPhotos
     }
 }
