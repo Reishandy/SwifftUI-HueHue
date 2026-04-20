@@ -10,15 +10,15 @@ import Photos
 
 struct PhotosGridView: View {
     let photoSources: [PhotoSource]
+    let isReversed: Bool
+    let columnCount: Int
+    let photoItemHeight: CGFloat
     
     @State private var shouldPad: Bool = true
     @State private var position: ScrollPosition = ScrollPosition()
     
-    private var photoItemHeight: CGFloat = 130
-    // TODO: We can change this to support iPadOS
-    private var columns: [GridItem] = Array(repeating: GridItem(.flexible(), spacing: 1), count: 3)
-    private var columnCount: Int {
-        columns.count
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 1), count: columnCount)
     }
     private var missingItems: Int {
         (columnCount - (photoSources.count % columnCount)) % columnCount
@@ -28,16 +28,27 @@ struct PhotosGridView: View {
          We target the 2nd row last column of the item index
          this will make the trigger item always stays at that
          2nd row no matter how much the padding is for the 1st row
+         
+         above is for isReversed, if not then we place thre trigger
+         at the 2nd to last row first column.
          */
-        let targetVisualIndex = (columnCount * 2) - 1
+        let targetVisualIndex = isReversed ? (columnCount * 2) - 1 : (photoSources.count - 1) - (columnCount * 2)
         let calculatedIndex = targetVisualIndex - missingItems
         
         // Ensure index out bound not happening
         return max(0, min(calculatedIndex, photoSources.count - 1))
     }
     
-    init(photoSources: [PhotoSource]) {
-        self.photoSources = photoSources.reversed()
+    init(
+        photoSources: [PhotoSource],
+        isReversed: Bool,
+        columnCount: Int = 3,
+        photoItemHeight: CGFloat = 130
+    ) {
+        self.photoSources = isReversed ? photoSources.reversed() : photoSources
+        self.isReversed = isReversed
+        self.columnCount = columnCount
+        self.photoItemHeight = photoItemHeight
     }
     
     var body: some View {
@@ -96,12 +107,12 @@ struct PhotosGridView: View {
                     .id(photoSource)
                     .onAppear {
                         if photoSource == photoSources[triggerIndex] {
-                            shouldPad = false
+                            shouldPad = isReversed ? false : true
                         }
                     }
                     .onDisappear {
                         if photoSource == photoSources[triggerIndex] {
-                            shouldPad = true
+                            shouldPad = isReversed ? true : false
                         }
                     }
                 }
@@ -114,13 +125,15 @@ struct PhotosGridView: View {
         .scrollPosition($position)
         .onAppear {
             // Small delay to let lazy grid render first
-            DispatchQueue.main.async {
-                position.scrollTo(edge: .bottom)
+            if isReversed {
+                DispatchQueue.main.async {
+                    position.scrollTo(edge: .bottom)
+                }
             }
         }
         .onChange(of: photoSources.count) {
             withAnimation {
-                position.scrollTo(edge: .bottom)
+                position.scrollTo(edge: isReversed ? .bottom : .top)
             }
         }
     }
@@ -132,6 +145,7 @@ struct PhotosGridView: View {
     }
     
     PhotosGridView(
-        photoSources: mockPhotos
+        photoSources: mockPhotos,
+        isReversed: false
     )
 }
