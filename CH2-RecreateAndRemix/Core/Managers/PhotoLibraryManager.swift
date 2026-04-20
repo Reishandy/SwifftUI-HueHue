@@ -14,6 +14,7 @@ import Photos
 class PhotoLibraryManager: NSObject, PHPhotoLibraryChangeObserver {
     var authStatus: PHAuthorizationStatus = .notDetermined
     var photoSources: [PhotoSource] = []
+    var loadTask: Task<Void, Never>?
     
     init(photoSourcesOverride: [PhotoSource]? = nil) {
         super.init()
@@ -25,35 +26,19 @@ class PhotoLibraryManager: NSObject, PHPhotoLibraryChangeObserver {
             return
         }
         
-        Task {
-            self.authStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
-            
-            if self.authStatus == .notDetermined {
-                self.authStatus = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
-            }
-            
-            if self.authStatus == .authorized || self.authStatus == .limited {
-                PHPhotoLibrary.shared().register(self)
-                
-                /*
-                 I am making the fetchPhotos returns the fetched values instead of setting it
-                 itself. why? because I can make the fucntion nonisolated to then run it on a
-                 background task and await the result before setting the photoSources.
-                 
-                 Doing this because while the fetch PHasset is fast, the enumerateObjects could
-                 block the main thread if the photos is a lot even for a few hundred miliseconds.
-                 by letting it run on background thread then it won't block the main thread.
-                 
-                 P.S. the priority .userInitiated means that this is very high priority
-                 
-                 ^ Rei
-                 */
-                let fetchResult = await Task.detached(priority: .userInitiated) {
-                    return self.fetchPhotos()
-                }.value
-                
-                self.photoSources = fetchResult
-            }
+        /*
+         Doing this because we need to have the result later on on the sync class.
+         so the sync class can wait until we finally get the result instead of running of
+         with emptyphotoSources.
+         
+         basically we are saving the task to a variable that can be observed and waited
+         by ohters outside of this class. Other class that needs the photos can do
+         await manager.loadTask?.value
+         
+         ^ Rei
+         */
+        self.loadTask = Task {
+            await self.requestAccessAndFetch()
         }
     }
     
@@ -65,7 +50,7 @@ class PhotoLibraryManager: NSObject, PHPhotoLibraryChangeObserver {
      So,I made this function (override?) nonisoated since the deinit unregister
      complains that I am handing of the self main actor to a non main actor environment.
      
-     The warning:
+     The warning:1
      Main actor-isolated conformance of 'PhotoLibraryManager' to 'PHPhotoLibraryChangeObserver'
      cannot be used in nonisolated context; this is an error in the Swift 6 language mode
      
@@ -85,6 +70,37 @@ class PhotoLibraryManager: NSObject, PHPhotoLibraryChangeObserver {
         let fetchResult = self.fetchPhotos()
         
         Task { @MainActor in
+            self.photoSources = fetchResult
+        }
+    }
+    
+    private func requestAccessAndFetch() async {
+        self.authStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+        
+        if self.authStatus == .notDetermined {
+            self.authStatus = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
+        }
+        
+        if self.authStatus == .authorized || self.authStatus == .limited {
+            PHPhotoLibrary.shared().register(self)
+            
+            /*
+             I am making the fetchPhotos returns the fetched values instead of setting it
+             itself. why? because I can make the fucntion nonisolated to then run it on a
+             background task and await the result before setting the photoSources.
+             
+             Doing this because while the fetch PHasset is fast, the enumerateObjects could
+             block the main thread if the photos is a lot even for a few hundred miliseconds.
+             by letting it run on background thread then it won't block the main thread.
+             
+             P.S. the priority .userInitiated means that this is very high priority
+             
+             ^ Rei
+             */
+            let fetchResult = await Task.detached(priority: .userInitiated) {
+                return self.fetchPhotos()
+            }.value
+            
             self.photoSources = fetchResult
         }
     }
