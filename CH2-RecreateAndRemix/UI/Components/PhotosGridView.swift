@@ -117,13 +117,6 @@ struct PhotosGridView: View {
                             shouldPad = isReversed ? true : false
                         }
                     }
-                    .overlay {
-                        if photoSource == photoSources[triggerIndex] {
-                            Image(systemName: "plus")
-                                .font(.largeTitle)
-                                .foregroundStyle(.black)
-                        }
-                    }
                 }
             }
             .scrollTargetLayout()
@@ -149,7 +142,7 @@ struct PhotosGridView: View {
 }
 
 #Preview {
-    let mockPhotos = (1...31).map { id in
+    let mockPhotos = (1...91).map { id in
         PhotoSource.dummy(UIImage(named: "placeholder")!, String(id))
     }
     
