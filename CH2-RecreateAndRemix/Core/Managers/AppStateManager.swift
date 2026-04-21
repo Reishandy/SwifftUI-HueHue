@@ -77,16 +77,12 @@ class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
 	 ^ Rei
 	 */
 	nonisolated func photoLibraryDidChange(_ changeInstance: PHChange) {
-		print("> photoLibraryDidChange triggered")
-		
 		Task { @MainActor in
 			await self.fetchSycnAndCategorizePhotos()
 		}
 	}
 	
 	private func fetchSycnAndCategorizePhotos() async {
-		print("> fetchSycnAndCategorizePhotos triggered")
-		
 		self.photoSources = await self.fetchPhotos()
 		
 		do {
