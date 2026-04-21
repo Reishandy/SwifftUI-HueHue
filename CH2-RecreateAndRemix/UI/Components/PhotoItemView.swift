@@ -40,8 +40,8 @@ struct PhotoItemView: View {
         case .real(let asset):
             self.imageToShow = await fetchImage(
                 asset: asset,
-                deliveryMode: assetDeliveryMode,
-                targetSize: assetTargetSize
+                targetSize: assetTargetSize,
+				isLowRes: true
             )
         case .dummy(let uiImage, _):
             self.imageToShow = uiImage

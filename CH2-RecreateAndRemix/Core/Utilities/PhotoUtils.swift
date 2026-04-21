@@ -22,27 +22,48 @@ func fetchPHassets(localIdentifiers: [String]? = nil) -> PHFetchResult<PHAsset> 
 
 func fetchImage(
     asset: PHAsset,
-    deliveryMode: PHImageRequestOptionsDeliveryMode = .opportunistic,
-    targetSize: CGSize
+    targetSize: CGSize,
+	isLowRes: Bool = false
 ) async -> UIImage? {
     let manager = PHImageManager.default()
     let options = PHImageRequestOptions()
     options.isNetworkAccessAllowed = true // iCloud support so that can fetch
-    options.deliveryMode = deliveryMode
+	options.deliveryMode = isLowRes ? .fastFormat : .highQualityFormat
     
-    let fetchedImage: UIImage? = await withCheckedContinuation { continuation in
-        manager.requestImage(
-            for: asset,
-            targetSize: targetSize,
-            contentMode: .aspectFill,
-            options: options
-        ) { result, info in
-            let isDegraded = info?[PHImageResultIsDegradedKey] as? Bool ?? false
-            if !isDegraded {
-                continuation.resume(returning: result)
-            }
-        }
-    }
-    
-    return fetchedImage
+	return await withCheckedContinuation { continuation in
+		var didResume = false
+		
+		manager.requestImage(
+			for: asset,
+			targetSize: targetSize,
+			contentMode: .aspectFill,
+			options: options
+		) { result, info in
+			if !didResume {
+				didResume = true
+				continuation.resume(returning: result)
+			}
+		}
+	}
+}
+
+func fetchMultipleImages(
+	assets: [PHAsset],
+	targetSize: CGSize
+) async -> [UIImage] {
+	return await withTaskGroup(of: UIImage?.self) { group in
+		for asset in assets {
+			group.addTask {
+				return await fetchImage(asset: asset, targetSize: targetSize)
+			}
+		}
+		
+		var images = [UIImage]()
+		for await image in group {
+			if let image = image {
+				images.append(image)
+			}
+		}
+		return images
+	}
 }
