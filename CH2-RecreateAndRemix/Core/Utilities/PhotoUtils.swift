@@ -9,15 +9,22 @@ import Foundation
 import SwiftUI
 import Photos
 
-func fetchPHassets(localIdentifiers: [String]? = nil) -> PHFetchResult<PHAsset> {
+func fetchPHassets(localIdentifiers: [String]? = nil) -> [PHAsset] {
 	let fetchOptions = PHFetchOptions()
 	fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
 	
+	var fetchResult: PHFetchResult<PHAsset> = PHFetchResult<PHAsset>()
 	if let localIdentifiers {
-		return PHAsset.fetchAssets(withLocalIdentifiers: localIdentifiers, options: nil)
+		let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: localIdentifiers, options: nil)
 	} else {
-		return PHAsset.fetchAssets(with: .image, options: fetchOptions)
+		let fetchResult = PHAsset.fetchAssets(with: .image, options: fetchOptions)
 	}
+	
+	var phassets: [PHAsset] = []
+	fetchResult.enumerateObjects { asset, _, _ in
+		phassets.append(asset)
+	}
+	return phassets
 }
 
 func fetchImage(

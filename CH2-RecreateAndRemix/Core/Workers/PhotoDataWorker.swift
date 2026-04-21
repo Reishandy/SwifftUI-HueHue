@@ -58,8 +58,8 @@ actor PhotoDataWorker {
 			}
 			
 			// TODO: Categorize here
-			print(">")
-			try await Task.sleep(for: .seconds(10))
+			let assets = await fetchPHassets(localIdentifiers: metadataBatch.map { $0.phaccessLocalIdentifier })
+			let fetchedPhotos = await fetchMultipleImages(assets: assets, targetSize: CGSize(width: 100, height: 100))
 			
 			try modelContext.save()
 		}
