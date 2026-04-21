@@ -27,8 +27,9 @@ struct RecentsTitleView: View {
                 
                 if isProcessing {
                     Image(systemName: "square.grid.2x2")
+						.opacity(0.6)
+						.font(.caption)
                         .symbolEffect(.bounce.down, options: .repeat(.periodic(delay: 0.5)))
-                        .opacity(0.6)
                         .transition(.opacity.combined(with: .scale))
                 }
             }
