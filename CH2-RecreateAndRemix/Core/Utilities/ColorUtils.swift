@@ -10,15 +10,14 @@ import SwiftUI
 import ColorKit
 
 // TODO: FIX THE COLOR CATEGORY NOT GOOD
-func analyzeImage(image: UIImage) throws -> (category: PhotoCategory, colorPaletteHex: [String]) {
-	let colorPaletteUIColor = try image.dominantColors(with: .best)
+nonisolated func analyzeImage(image: UIImage) throws -> (category: PhotoCategory, colorPaletteHex: [String]) {
+	let colorPaletteUIColor = try image.dominantColors(with: .best, algorithm: .kMeansClustering)
 	if colorPaletteUIColor.isEmpty {
 		// Means that it is somehow failed
 		return (PhotoCategory.uncategorized, [])
 	}
 	
 	let primaryColor = colorPaletteUIColor.first
-	let colorPaletteHex = colorPaletteUIColor.map { $0.hex }
 	
 	var closestCategory: (category: PhotoCategory, distance: CGFloat) = (PhotoCategory.uncategorized, 999.9)
 	for category in PhotoCategory.allCases {
@@ -34,10 +33,12 @@ func analyzeImage(image: UIImage) throws -> (category: PhotoCategory, colorPalet
 		}
 	}
 	
+	let colorPaletteHex = colorPaletteUIColor.map { $0.hex }
+	
 	return (closestCategory.category, colorPaletteHex)
 }
 
-extension UIColor.ColorDifferenceResult {
+nonisolated extension UIColor.ColorDifferenceResult {
 	/// A public accessor to get the underlying CGFloat value
 	public var value: CGFloat {
 		switch self {

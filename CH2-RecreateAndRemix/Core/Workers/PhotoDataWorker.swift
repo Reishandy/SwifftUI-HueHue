@@ -42,9 +42,8 @@ actor PhotoDataWorker {
 	
 	func categorizePhotos() async throws {
 		let uncategorizedRawValue = PhotoCategory.uncategorized.rawValue
-		var hasMoreMetadata = true
 		
-		while hasMoreMetadata {
+		while true {
 			var descriptor = FetchDescriptor<PhotoMetadata>(
 				predicate: #Predicate<PhotoMetadata> { photoMetadata in
 					photoMetadata.categoryRawValue == uncategorizedRawValue
@@ -53,42 +52,17 @@ actor PhotoDataWorker {
 			descriptor.fetchLimit = 20
 			let metadataBatch = try modelContext.fetch(descriptor)
 			
-			if metadataBatch.isEmpty {
-				hasMoreMetadata = false
-				break
-			}
+			guard !metadataBatch.isEmpty else { break }
 			
-			let batchDictionary = Dictionary(uniqueKeysWithValues: metadataBatch.map { ($0.phaccessLocalIdentifier, $0) })
-			let assets: [PHAsset] = await fetchPHassets(localIdentifiers: metadataBatch.map { $0.phaccessLocalIdentifier })
-			
-			let categorizedResults = await withTaskGroup(
-				of: (category: PhotoCategory, colorPaletteHex: [String], id: String).self
-			) { group in
-				for asset in assets {
-					group.addTask {
-						if let image = await fetchImage(asset: asset, targetSize: CGSize(width: 100, height: 100)),
-							let result = try? await analyzeImage(image: image) {
-							return (result.category, result.colorPaletteHex, asset.localIdentifier)
-						}
-						return (PhotoCategory.uncategorized, [], asset.localIdentifier)
-					}
-				}
+			for metadata in metadataBatch {
+				let assets = fetchPHassets(localIdentifiers: [metadata.phaccessLocalIdentifier])
+				guard let asset = assets.first else { continue }
+				guard let image = await fetchImage(asset: asset, targetSize: CGSize(width: 50, height: 50)) else { continue }
+				guard let result = try? analyzeImage(image: image) else { continue }
 				
-				var results = [(category: PhotoCategory, colorPaletteHex: [String], id: String)]()
-				for await result in group {
-					results.append(result)
-				}
-				return results
-			}
-			
-			for result in categorizedResults {
-				print(result)
-				
-				if let model = batchDictionary[result.id] {
-					model.category = result.category
-					model.categoryRawValue = result.category.rawValue
-					model.colorPaletteHex = result.colorPaletteHex
-				}
+				metadata.category = result.category
+				metadata.categoryRawValue = result.category.rawValue
+				metadata.colorPaletteHex = result.colorPaletteHex
 			}
 			
 			try modelContext.save()

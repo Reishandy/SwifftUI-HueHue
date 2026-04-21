@@ -12,24 +12,10 @@ import Photos
 struct RecentsScreen: View {
 	@Environment(AppStateManager.self) private var appStateManager
 	
-	@Query private var categorizedPhotos: [PhotoMetadata]
+	@Query private var photoMetadatas: [PhotoMetadata]
 	
-	init() {
-		// Doing this in init because the Predicate cannot accept when I do
-		// metadata.category != PhotoCategory.uncategorized or .uncategorized
-		// so need to make it a constant that the predicate can accept
-		let uncategorizedRawValue = PhotoCategory.uncategorized.rawValue
-		
-		// What does predicate do? It is basically a filter for swiftdata
-		// that check for a condition before putting in on the result
-		// what doe _categorizedPhotos? basically we are accessing
-		// the actual variable and not the wrapped @Query
-		self._categorizedPhotos = Query(
-			filter: #Predicate<PhotoMetadata> { metadata in
-				metadata.categoryRawValue != uncategorizedRawValue
-			},
-			sort: \.phaccessLocalIdentifier
-		)
+	var categorizedCount: Int {
+		photoMetadatas.filter { $0.category != .uncategorized }.count
 	}
     
     var body: some View {
@@ -56,7 +42,11 @@ struct RecentsScreen: View {
                             description: "Take a few photos, or screenshot this page!"
                         )
                     } else {
-                        PhotosGridView(photoSources: appStateManager.photoSources, isReversed: true)
+                        PhotosGridView(
+							photoSources: appStateManager.photoSources,
+							photoMetadatas: photoMetadatas,
+							isReversed: true
+						)
                     }
                 @unknown default:
                     Text("Unknown Error")
@@ -66,7 +56,7 @@ struct RecentsScreen: View {
                 ToolbarItem(placement: .topBarLeading) {
                     RecentsTitleView(
                         totalImages: appStateManager.photoSources.count,
-						processedImages: categorizedPhotos.count,
+						processedImages: categorizedCount,
 						isProcessing: appStateManager.isCategorizing
                     )
                     .padding(.top, 32)

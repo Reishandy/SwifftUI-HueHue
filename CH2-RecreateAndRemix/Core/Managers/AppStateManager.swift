@@ -1,9 +1,9 @@
-	//
-	//  AppStateManager.swift
-	//  CH2-RecreateAndRemix
-	//
-	//  Created by Muhammad Akbar Reishandy on 20/04/26.
-	//
+//
+//  AppStateManager.swift
+//  CH2-RecreateAndRemix
+//
+//  Created by Muhammad Akbar Reishandy on 20/04/26.
+//
 
 import Foundation
 import SwiftData
@@ -103,7 +103,7 @@ class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
 	
 	private func fetchPhotos() async -> [PhotoSource] {
 		let taskResult: [PhotoSource] = await Task.detached(priority: .userInitiated) {
-			let fetchResult = await fetchPHassets()
+			let fetchResult = fetchPHassets()
 			
 			return fetchResult.map { asset in
 				.real(asset)

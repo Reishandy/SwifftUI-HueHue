@@ -9,7 +9,7 @@ import Foundation
 import SwiftUI
 import Photos
 
-func fetchPHassets(localIdentifiers: [String]? = nil) -> [PHAsset] {
+nonisolated func fetchPHassets(localIdentifiers: [String]? = nil) -> [PHAsset] {
 	let fetchOptions = PHFetchOptions()
 	fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
 	
@@ -27,7 +27,7 @@ func fetchPHassets(localIdentifiers: [String]? = nil) -> [PHAsset] {
 	return phassets
 }
 
-func fetchImage(
+nonisolated func fetchImage(
     asset: PHAsset,
     targetSize: CGSize
 ) async -> UIImage? {
