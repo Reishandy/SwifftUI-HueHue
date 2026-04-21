@@ -15,8 +15,7 @@ struct CH2_RecreateAndRemixApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .modelContainer(appStateManager.modelContainer)
-                .environment(appStateManager.photoLibraryManager)
+                .environment(appStateManager)
         }
     }
 }

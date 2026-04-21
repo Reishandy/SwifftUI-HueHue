@@ -14,10 +14,16 @@ import Photos
 class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
 	let modelContainer: ModelContainer
 	let modelContext: ModelContext
-	let photoLibraryManager: PhotoLibraryManager
-	let metadataSyncWorker: MetadataSyncWorker
 	
-	override init() {
+	private let metadataSyncWorker: MetadataSyncWorker
+	
+	var authStatus: PHAuthorizationStatus = .notDetermined
+	var photoSources: [PhotoSource] = []
+	var isCategorizing: Bool =  false
+	
+	private var needsAnotherCategorizingPass: Bool = false
+	
+	init(photoSourcesOverride: [PhotoSource]? = nil) {
 		do {
 			self.modelContainer = try ModelContainer(for: PhotoMetadata.self)
 			self.modelContext = modelContainer.mainContext
@@ -25,23 +31,25 @@ class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
 			fatalError("Failed to initialize SwiftData: \(error)")
 		}
 		
-		self.photoLibraryManager = PhotoLibraryManager()
 		self.metadataSyncWorker = MetadataSyncWorker(modelContainer: modelContainer)
 		
 		super.init()
 		
-		Task {
-				// Check every app load
-			await photoLibraryManager.checkAndRequestAccess()
-			
-			if self.photoLibraryManager.authStatus == .authorized || self.photoLibraryManager.authStatus == .limited {
-				let fetchedPhotoSources = await self.photoLibraryManager.fetchPhotos()
-				
-				try await self.metadataSyncWorker.syncMetadata(photoSources: fetchedPhotoSources)
-			}
+		if let photoSourcesOverride {
+			self.authStatus = .authorized
+			self.photoSources = photoSourcesOverride
+			return
 		}
 		
-		PHPhotoLibrary.shared().register(self)
+		Task {
+			// Check every app load
+			await self.checkAndRequestAccess()
+			
+			if self.authStatus == .authorized || self.authStatus == .limited {
+				await self.fetchSycnAndCategorizePhotos()
+				PHPhotoLibrary.shared().register(self)
+			}
+		}
 	}
 	
 	deinit {
@@ -69,10 +77,70 @@ class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
 	 ^ Rei
 	 */
 	nonisolated func photoLibraryDidChange(_ changeInstance: PHChange) {
+		print("> photoLibraryDidChange triggered")
+		
 		Task { @MainActor in
-			let fetchedPhotoSources = await self.photoLibraryManager.fetchPhotos()
-			
-			try await self.metadataSyncWorker.syncMetadata(photoSources: fetchedPhotoSources)
+			await self.fetchSycnAndCategorizePhotos()
 		}
+	}
+	
+	private func fetchSycnAndCategorizePhotos() async {
+		print("> fetchSycnAndCategorizePhotos triggered")
+		
+		self.photoSources = await self.fetchPhotos()
+		
+		do {
+			try await self.metadataSyncWorker.syncMetadata(photoSources: self.photoSources)
+			
+			try await self.categorizePhotos()
+		} catch {
+			print("> Something went wrong while triggering worker: \(error)")
+		}
+	}
+	
+	private func checkAndRequestAccess() async {
+		self.authStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+		
+		if self.authStatus == .notDetermined {
+			self.authStatus = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
+		}
+	}
+	
+	private func fetchPhotos() async -> [PhotoSource] {
+		let taskResult = await Task.detached(priority: .userInitiated) {
+			let fetchOptions = PHFetchOptions()
+			fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+			
+			let fetchResult = PHAsset.fetchAssets(with: .image, options: fetchOptions)
+			
+			var fetchedPhotos: [PhotoSource] = []
+			fetchResult.enumerateObjects { asset, _, _ in
+				fetchedPhotos.append(.real(asset))
+			}
+			return fetchedPhotos
+		}.value
+		
+		self.photoSources = taskResult
+		
+		return taskResult
+	}
+	
+	private func categorizePhotos() async throws {
+		if self.isCategorizing {
+			self.needsAnotherCategorizingPass = true
+			return
+		}
+		
+		self.isCategorizing = true
+		
+		repeat {
+			self.needsAnotherCategorizingPass = false
+			
+			// TODO: Trigger the categorizer
+			try await Task.sleep(for: .seconds(15))
+			
+		} while self.needsAnotherCategorizingPass
+		
+		self.isCategorizing = false
 	}
 }

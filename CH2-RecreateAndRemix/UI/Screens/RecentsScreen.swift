@@ -9,12 +9,12 @@ import SwiftUI
 import Photos
 
 struct RecentsScreen: View {
-    @Environment(PhotoLibraryManager.self) private var photoManager
+    @Environment(AppStateManager.self) private var appStateManager
     
     var body: some View {
         NavigationStack {
             VStack {
-                switch photoManager.authStatus {
+				switch appStateManager.authStatus {
                 case .notDetermined, .restricted, .denied:
                     EmptyStateView(
                         iconName: "photo.trianglebadge.exclamationmark",
@@ -28,14 +28,14 @@ struct RecentsScreen: View {
                         actionButtonText: "Open Settings"
                     )
                 case .authorized, .limited:
-                    if photoManager.photoSources.isEmpty {
+                    if appStateManager.photoSources.isEmpty {
                         EmptyStateView(
                             iconName: "photo.on.rectangle.angled",
                             title: "No Photos",
                             description: "Take a few photos, or screenshot this page!"
                         )
                     } else {
-                        PhotosGridView(photoSources: photoManager.photoSources, isReversed: true)
+                        PhotosGridView(photoSources: appStateManager.photoSources, isReversed: true)
                     }
                 @unknown default:
                     Text("Unknown Error")
@@ -44,9 +44,9 @@ struct RecentsScreen: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     RecentsTitleView(
-                        totalImages: photoManager.photoSources.count,
+                        totalImages: appStateManager.photoSources.count,
                         processedImages: 432, // TODO: Replace
-                        isProcessing: false
+						isProcessing: appStateManager.isCategorizing
                     )
                     .padding(.top, 32)
                 }
@@ -60,7 +60,7 @@ struct RecentsScreen: View {
     let mockPhotos = (1...67).map { id in
         PhotoSource.dummy(UIImage(named: "placeholder")!, String(id))
     }
-    let previewManager = PhotoLibraryManager(photoSourcesOverride: mockPhotos)
+    let previewManager = AppStateManager(photoSourcesOverride: mockPhotos)
     
     TabView() {
         Tab("Recents", systemImage: "photo.fill.on.rectangle.fill") {
@@ -71,7 +71,7 @@ struct RecentsScreen: View {
 }
 
 #Preview("Access Denied") {
-    let previewManager = PhotoLibraryManager()
+    let previewManager = AppStateManager()
     
     TabView() {
         Tab("Recents", systemImage: "photo.fill.on.rectangle.fill") {
@@ -82,7 +82,7 @@ struct RecentsScreen: View {
 }
 
 #Preview("Empty Photos") {
-    let previewManager = PhotoLibraryManager(
+    let previewManager = AppStateManager(
         photoSourcesOverride: []
     )
     
