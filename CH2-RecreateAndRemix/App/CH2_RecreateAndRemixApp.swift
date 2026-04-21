@@ -17,7 +17,6 @@ struct CH2_RecreateAndRemixApp: App {
             ContentView()
                 .modelContainer(appStateManager.modelContainer)
                 .environment(appStateManager.photoLibraryManager)
-                .environment(appStateManager.metadataSyncManager)
         }
     }
 }

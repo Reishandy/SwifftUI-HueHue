@@ -10,7 +10,6 @@ import Photos
 
 struct RecentsScreen: View {
     @Environment(PhotoLibraryManager.self) private var photoManager
-    @Environment(MetadataSyncManager.self) private var metadataManager
     
     var body: some View {
         NavigationStack {
@@ -44,11 +43,9 @@ struct RecentsScreen: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    // TODO: Optimize the processedImages
                     RecentsTitleView(
                         totalImages: photoManager.photoSources.count,
                         processedImages: 432, // TODO: Replace
-                        isSynchng: metadataManager.isSynching,
                         isProcessing: false
                     )
                     .padding(.top, 32)
@@ -64,26 +61,22 @@ struct RecentsScreen: View {
         PhotoSource.dummy(UIImage(named: "placeholder")!, String(id))
     }
     let previewManager = PhotoLibraryManager(photoSourcesOverride: mockPhotos)
-    let metadataManager = MetadataSyncManager()
     
     TabView() {
         Tab("Recents", systemImage: "photo.fill.on.rectangle.fill") {
             RecentsScreen()
                 .environment(previewManager)
-                .environment(metadataManager)
         }
     }
 }
 
 #Preview("Access Denied") {
     let previewManager = PhotoLibraryManager()
-    let metadataManager = MetadataSyncManager()
     
     TabView() {
         Tab("Recents", systemImage: "photo.fill.on.rectangle.fill") {
             RecentsScreen()
                 .environment(previewManager)
-                .environment(metadataManager)
         }
     }
 }
@@ -92,13 +85,11 @@ struct RecentsScreen: View {
     let previewManager = PhotoLibraryManager(
         photoSourcesOverride: []
     )
-    let metadataManager = MetadataSyncManager()
     
     TabView() {
         Tab("Recents", systemImage: "photo.fill.on.rectangle.fill") {
             RecentsScreen()
                 .environment(previewManager)
-                .environment(metadataManager)
         }
     }
 }

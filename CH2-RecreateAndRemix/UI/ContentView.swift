@@ -27,9 +27,7 @@ struct ContentView: View {
         PhotoSource.dummy(UIImage(named: "placeholder")!, String(id))
     }
     let previewManager = PhotoLibraryManager(photoSourcesOverride: mockPhotos)
-    let metadataManager = MetadataSyncManager()
     
     ContentView()
         .environment(previewManager)
-        .environment(metadataManager)
 }

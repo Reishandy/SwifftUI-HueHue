@@ -8,7 +8,7 @@
 import Foundation
 
 // TODO: Subject to change
-enum PhotoCategory {
+enum PhotoCategory: String, Codable {
     case black
     case white
     case gray
