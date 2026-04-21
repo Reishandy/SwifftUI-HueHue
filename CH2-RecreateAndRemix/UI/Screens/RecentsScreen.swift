@@ -6,10 +6,31 @@
 //
 
 import SwiftUI
+import SwiftData
 import Photos
 
 struct RecentsScreen: View {
-    @Environment(AppStateManager.self) private var appStateManager
+	@Environment(AppStateManager.self) private var appStateManager
+	
+	@Query private var categorizedPhotos: [PhotoMetadata]
+	
+	init() {
+		// Doing this in init because the Predicate cannot accept when I do
+		// metadata.category != PhotoCategory.uncategorized or .uncategorized
+		// so need to make it a constant that the predicate can accept
+		let excludedValue = PhotoCategory.uncategorized
+		
+		// What does predicate do? It is basically a filter for swiftdata
+		// that check for a condition before putting in on the result
+		// what doe _categorizedPhotos? basically we are accessing
+		// the actual variable and not the wrapped @Query
+		self._categorizedPhotos = Query(
+			filter: #Predicate<PhotoMetadata> { metadata in
+				metadata.category != excludedValue
+			}, 
+			sort: \.phaccessLocalIdentifier
+		)
+	}
     
     var body: some View {
         NavigationStack {
@@ -45,7 +66,7 @@ struct RecentsScreen: View {
                 ToolbarItem(placement: .topBarLeading) {
                     RecentsTitleView(
                         totalImages: appStateManager.photoSources.count,
-                        processedImages: 432, // TODO: Replace
+						processedImages: categorizedPhotos.count,
 						isProcessing: appStateManager.isCategorizing
                     )
                     .padding(.top, 32)
