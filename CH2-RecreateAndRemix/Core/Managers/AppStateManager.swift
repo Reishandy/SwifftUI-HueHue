@@ -6,17 +6,27 @@
 //
 
 import Foundation
+import SwiftData
 import Photos
 
 @MainActor
 @Observable
 class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
+    let modelContainer: ModelContainer
+    let modelContext: ModelContext
     let photoLibraryManager: PhotoLibraryManager
     let metadataSyncManager: MetadataSyncManager
     
     override init() {
+        do {
+            self.modelContainer = try ModelContainer(for: PhotoMetadata.self)
+            self.modelContext = modelContainer.mainContext
+        } catch {
+            fatalError("Failed to initialize SwiftData: \(error)")
+        }
+        
         self.photoLibraryManager = PhotoLibraryManager()
-        self.metadataSyncManager = MetadataSyncManager()
+        self.metadataSyncManager = MetadataSyncManager(modelContext: self.modelContext)
         
         super.init()
         
