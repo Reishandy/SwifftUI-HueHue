@@ -108,10 +108,7 @@ class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
 	
 	private func fetchPhotos() async -> [PhotoSource] {
 		let taskResult = await Task.detached(priority: .userInitiated) {
-			let fetchOptions = PHFetchOptions()
-			fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-			
-			let fetchResult = PHAsset.fetchAssets(with: .image, options: fetchOptions)
+			let fetchResult = await fetchPHassets()
 			
 			var fetchedPhotos: [PhotoSource] = []
 			fetchResult.enumerateObjects { asset, _, _ in

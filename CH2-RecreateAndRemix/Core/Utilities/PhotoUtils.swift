@@ -9,6 +9,17 @@ import Foundation
 import SwiftUI
 import Photos
 
+func fetchPHassets(localIdentifiers: [String]? = nil) -> PHFetchResult<PHAsset> {
+	let fetchOptions = PHFetchOptions()
+	fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+	
+	if let localIdentifiers {
+		return PHAsset.fetchAssets(withLocalIdentifiers: localIdentifiers, options: nil)
+	} else {
+		return PHAsset.fetchAssets(with: .image, options: fetchOptions)
+	}
+}
+
 func fetchImage(
     asset: PHAsset,
     deliveryMode: PHImageRequestOptionsDeliveryMode = .opportunistic,
