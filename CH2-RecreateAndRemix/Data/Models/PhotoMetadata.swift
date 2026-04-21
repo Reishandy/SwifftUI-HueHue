@@ -12,9 +12,11 @@ import SwiftData
 class PhotoMetadata {
     @Attribute(.unique) var phaccessLocalIdentifier: String
     var category: PhotoCategory
+	var categoryRawValue: String
     
     init(phaccessLocalIdentifier: String, category: PhotoCategory) {
         self.phaccessLocalIdentifier = phaccessLocalIdentifier
-        self.category = category
+		self.category = category
+		self.categoryRawValue = category.rawValue
     }
 }

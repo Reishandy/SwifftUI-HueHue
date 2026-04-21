@@ -14,8 +14,7 @@ import Photos
 class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
 	let modelContainer: ModelContainer
 	let modelContext: ModelContext
-	
-	private let metadataSyncWorker: MetadataSyncWorker
+	private let photoDataWorker: PhotoDataWorker
 	
 	var authStatus: PHAuthorizationStatus = .notDetermined
 	var photoSources: [PhotoSource] = []
@@ -31,7 +30,7 @@ class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
 			fatalError("Failed to initialize SwiftData: \(error)")
 		}
 		
-		self.metadataSyncWorker = MetadataSyncWorker(modelContainer: modelContainer)
+		self.photoDataWorker = PhotoDataWorker(modelContainer: modelContainer)
 		
 		super.init()
 		
@@ -86,7 +85,7 @@ class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
 		self.photoSources = await self.fetchPhotos()
 		
 		do {
-			try await self.metadataSyncWorker.syncMetadata(photoSources: self.photoSources)
+			try await self.photoDataWorker.syncMetadata(photoSources: self.photoSources)
 			
 			try await self.categorizePhotos()
 		} catch {
@@ -129,9 +128,7 @@ class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
 		repeat {
 			self.needsAnotherCategorizingPass = false
 			
-			// TODO: Trigger the categorizer
-			try await Task.sleep(for: .seconds(15))
-			
+			try await self.photoDataWorker.categorizePhotos()
 		} while self.needsAnotherCategorizingPass
 		
 		self.isCategorizing = false

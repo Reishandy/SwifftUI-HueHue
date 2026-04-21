@@ -8,21 +8,18 @@
 import Foundation
 
 // TODO: Subject to change
-enum PhotoCategory: String, Codable {
-    case black
-    case white
-    case gray
-    case brown
-    case red
-    case pink
-    case orange
-    case yellow
-    case green
-    case mint
-    case teal
-    case cyan
-    case blue
-    case purple
-    case indigo
-    case uncategorized
+enum PhotoCategory : String, Codable {
+    case black = "black"
+    case white = "white"
+    case gray = "gray"
+    case brown = "brown"
+    case red = "red"
+    case pink = "pink"
+    case orange = "orange"
+    case yellow = "yellow"
+    case green = "green"
+    case blue = "blue"
+    case purple = "purple"
+    case indigo = "indigo"
+    case uncategorized = "uncategorized"
 }
