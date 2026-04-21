@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftUI
 import SwiftData
 import Photos
 
@@ -25,7 +26,7 @@ actor PhotoDataWorker {
 					// so that we can know which photo does not exist on device anymore
 					photoMetadatasSet.remove(asset.localIdentifier)
 				} else {
-					modelContext.insert(PhotoMetadata(phaccessLocalIdentifier: asset.localIdentifier, category: .uncategorized))
+					modelContext.insert(PhotoMetadata(phaccessLocalIdentifier: asset.localIdentifier, category: .uncategorized, colorPaletteHex: []))
 				}
 			case .dummy(_, _):
 				continue
@@ -40,13 +41,13 @@ actor PhotoDataWorker {
 	}
 	
 	func categorizePhotos() async throws {
-		let uncateorizedRawValue = PhotoCategory.uncategorized.rawValue
+		let uncategorizedRawValue = PhotoCategory.uncategorized.rawValue
 		var hasMoreMetadata = true
 		
 		while hasMoreMetadata {
 			var descriptor = FetchDescriptor<PhotoMetadata>(
 				predicate: #Predicate<PhotoMetadata> { photoMetadata in
-					photoMetadata.categoryRawValue == uncateorizedRawValue
+					photoMetadata.categoryRawValue == uncategorizedRawValue
 				},
 			)
 			descriptor.fetchLimit = 20
@@ -57,9 +58,38 @@ actor PhotoDataWorker {
 				break
 			}
 			
-			// TODO: Categorize here
-			let assets = await fetchPHassets(localIdentifiers: metadataBatch.map { $0.phaccessLocalIdentifier })
-			let fetchedPhotos = await fetchMultipleImages(assets: assets, targetSize: CGSize(width: 100, height: 100))
+			let batchDictionary = Dictionary(uniqueKeysWithValues: metadataBatch.map { ($0.phaccessLocalIdentifier, $0) })
+			let assets: [PHAsset] = await fetchPHassets(localIdentifiers: metadataBatch.map { $0.phaccessLocalIdentifier })
+			
+			let categorizedResults = await withTaskGroup(
+				of: (category: PhotoCategory, colorPaletteHex: [String], id: String).self
+			) { group in
+				for asset in assets {
+					group.addTask {
+						if let image = await fetchImage(asset: asset, targetSize: CGSize(width: 100, height: 100)),
+							let result = try? await analyzeImage(image: image) {
+							return (result.category, result.colorPaletteHex, asset.localIdentifier)
+						}
+						return (PhotoCategory.uncategorized, [], asset.localIdentifier)
+					}
+				}
+				
+				var results = [(category: PhotoCategory, colorPaletteHex: [String], id: String)]()
+				for await result in group {
+					results.append(result)
+				}
+				return results
+			}
+			
+			for result in categorizedResults {
+				print(result)
+				
+				if let model = batchDictionary[result.id] {
+					model.category = result.category
+					model.categoryRawValue = result.category.rawValue
+					model.colorPaletteHex = result.colorPaletteHex
+				}
+			}
 			
 			try modelContext.save()
 		}

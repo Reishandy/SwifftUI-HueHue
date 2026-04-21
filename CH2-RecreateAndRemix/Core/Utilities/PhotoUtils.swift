@@ -52,24 +52,3 @@ func fetchImage(
 		}
 	}
 }
-
-func fetchMultipleImages(
-	assets: [PHAsset],
-	targetSize: CGSize
-) async -> [UIImage] {
-	return await withTaskGroup(of: UIImage?.self) { group in
-		for asset in assets {
-			group.addTask {
-				return await fetchImage(asset: asset, targetSize: targetSize)
-			}
-		}
-		
-		var images = [UIImage]()
-		for await image in group {
-			if let image = image {
-				images.append(image)
-			}
-		}
-		return images
-	}
-}

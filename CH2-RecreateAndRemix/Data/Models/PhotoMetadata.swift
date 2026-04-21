@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftUI
 import SwiftData
 
 @Model
@@ -13,10 +14,12 @@ class PhotoMetadata {
     @Attribute(.unique) var phaccessLocalIdentifier: String
     var category: PhotoCategory
 	var categoryRawValue: String
+	var colorPaletteHex: [String]
     
-    init(phaccessLocalIdentifier: String, category: PhotoCategory) {
+	init(phaccessLocalIdentifier: String, category: PhotoCategory, colorPaletteHex: [String]) {
         self.phaccessLocalIdentifier = phaccessLocalIdentifier
 		self.category = category
 		self.categoryRawValue = category.rawValue
+		self.colorPaletteHex = colorPaletteHex
     }
 }

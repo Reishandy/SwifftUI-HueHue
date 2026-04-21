@@ -18,7 +18,7 @@ struct RecentsScreen: View {
 		// Doing this in init because the Predicate cannot accept when I do
 		// metadata.category != PhotoCategory.uncategorized or .uncategorized
 		// so need to make it a constant that the predicate can accept
-		let uncateorizedRawValue = PhotoCategory.uncategorized.rawValue
+		let uncategorizedRawValue = PhotoCategory.uncategorized.rawValue
 		
 		// What does predicate do? It is basically a filter for swiftdata
 		// that check for a condition before putting in on the result
@@ -26,7 +26,7 @@ struct RecentsScreen: View {
 		// the actual variable and not the wrapped @Query
 		self._categorizedPhotos = Query(
 			filter: #Predicate<PhotoMetadata> { metadata in
-				metadata.categoryRawValue != uncateorizedRawValue
+				metadata.categoryRawValue != uncategorizedRawValue
 			},
 			sort: \.phaccessLocalIdentifier
 		)

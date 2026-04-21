@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		8B86793A2F97545E00483188 /* ColorKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8B8679392F97545E00483188 /* ColorKit */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		8B2C78582F91BCE6005178CE /* CH2-RecreateAndRemix.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "CH2-RecreateAndRemix.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -36,6 +40,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8B86793A2F97545E00483188 /* ColorKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +83,7 @@
 			);
 			name = "CH2-RecreateAndRemix";
 			packageProductDependencies = (
+				8B8679392F97545E00483188 /* ColorKit */,
 			);
 			productName = "CH2-RecreateAndRemix";
 			productReference = 8B2C78582F91BCE6005178CE /* CH2-RecreateAndRemix.app */;
@@ -107,6 +113,9 @@
 			);
 			mainGroup = 8B2C784F2F91BCE6005178CE;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				8B8679382F97545E00483188 /* XCRemoteSwiftPackageReference "ColorKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 8B2C78592F91BCE6005178CE /* Products */;
 			projectDirPath = "";
@@ -353,6 +362,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		8B8679382F97545E00483188 /* XCRemoteSwiftPackageReference "ColorKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Boris-Em/ColorKit.git";
+			requirement = {
+				branch = master;
+				kind = branch;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		8B8679392F97545E00483188 /* ColorKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8B8679382F97545E00483188 /* XCRemoteSwiftPackageReference "ColorKit" */;
+			productName = ColorKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 8B2C78502F91BCE6005178CE /* Project object */;
 }
