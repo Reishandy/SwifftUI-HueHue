@@ -103,7 +103,6 @@ struct PhotosGridView: View {
                     PhotoItemView(
                         photoSource: photoSource,
                         frameHeight: photoItemHeight,
-                        assetDeliveryMode: .opportunistic,
                         assetTargetSize: CGSize(width: 300, height: 300)
                     )
                     .id(photoSource)

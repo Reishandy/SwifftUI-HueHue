@@ -11,7 +11,6 @@ import Photos
 struct PhotoItemView: View {
     let photoSource: PhotoSource
     var frameHeight: CGFloat = 130
-    var assetDeliveryMode: PHImageRequestOptionsDeliveryMode = .highQualityFormat
     var assetTargetSize: CGSize = PHImageManagerMaximumSize
     
     @State private var imageToShow: UIImage?
@@ -40,8 +39,7 @@ struct PhotoItemView: View {
         case .real(let asset):
             self.imageToShow = await fetchImage(
                 asset: asset,
-                targetSize: assetTargetSize,
-				isLowRes: true
+                targetSize: assetTargetSize
             )
         case .dummy(let uiImage, _):
             self.imageToShow = uiImage

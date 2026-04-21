@@ -15,9 +15,9 @@ func fetchPHassets(localIdentifiers: [String]? = nil) -> [PHAsset] {
 	
 	var fetchResult: PHFetchResult<PHAsset> = PHFetchResult<PHAsset>()
 	if let localIdentifiers {
-		let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: localIdentifiers, options: nil)
+		fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: localIdentifiers, options: nil)
 	} else {
-		let fetchResult = PHAsset.fetchAssets(with: .image, options: fetchOptions)
+		fetchResult = PHAsset.fetchAssets(with: .image, options: fetchOptions)
 	}
 	
 	var phassets: [PHAsset] = []
@@ -29,13 +29,12 @@ func fetchPHassets(localIdentifiers: [String]? = nil) -> [PHAsset] {
 
 func fetchImage(
     asset: PHAsset,
-    targetSize: CGSize,
-	isLowRes: Bool = false
+    targetSize: CGSize
 ) async -> UIImage? {
     let manager = PHImageManager.default()
     let options = PHImageRequestOptions()
     options.isNetworkAccessAllowed = true // iCloud support so that can fetch
-	options.deliveryMode = isLowRes ? .fastFormat : .highQualityFormat
+	options.deliveryMode = .highQualityFormat
     
 	return await withCheckedContinuation { continuation in
 		var didResume = false

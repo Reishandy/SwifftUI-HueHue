@@ -110,8 +110,6 @@ class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
 			}
 		}.value
 		
-		self.photoSources = taskResult
-		
 		return taskResult
 	}
 	
