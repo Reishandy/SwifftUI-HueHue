@@ -21,8 +21,6 @@ class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
 	var isCategorizing: Bool =  false
 	
 	private var needsAnotherCategorizingPass: Bool = false
-	private let categorizingRunBatchSize: Int = 10
-	private let categorizingRunImageSize: Int = 50
 	
 	init(photoSourcesOverride: [PhotoSource]? = nil) {
 		do {
