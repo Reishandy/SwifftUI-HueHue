@@ -23,8 +23,6 @@ struct DebugScreen: View {
 				Text(photoMetadata.phaccessLocalIdentifier)
 				
 				Text(photoMetadata.categoryRawValue)
-					.padding()
-					.border(Color(UIColor(hex: photoMetadata.categoryRawValue) ?? UIColor.clear), width: 5)
 				
 				ForEach(photoMetadata.colorPaletteHex, id: \..self) { hex in
 					HStack {

@@ -48,6 +48,7 @@ actor PhotoDataWorker {
 				predicate: #Predicate<PhotoMetadata> { photoMetadata in
 					photoMetadata.categoryRawValue == uncategorizedRawValue
 				},
+				// TODO: SortBy Date Added
 			)
 			descriptor.fetchLimit = batchSize
 			let metadataBatch = try modelContext.fetch(descriptor)
@@ -70,7 +71,7 @@ actor PhotoDataWorker {
 							return (id, .uncategorized, [])
 						}
 						
-						let result = try analyzeImage(image: image)
+						let result = analyzeImage(image: image)
 						return (id, result.category, result.colorPaletteHex)
 					}
 				}
