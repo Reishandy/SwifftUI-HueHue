@@ -37,7 +37,8 @@ nonisolated func analyzeImage(image: UIImage, k: Int = 8) -> (category: PhotoCat
 		}
 	}
 	
-	let imageCategory = categorizeColor(colorHex: topColors.first ?? "")
+	let primaryColor = averageColor(from: topColors)
+	let imageCategory = categorizeColor(colorHex: primaryColor ?? "")
 	
 	return (imageCategory, topColors, density)
 }

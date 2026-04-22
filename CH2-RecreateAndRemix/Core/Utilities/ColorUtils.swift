@@ -8,6 +8,7 @@
 import Foundation
 import UIKit
 import simd
+import ColorKit
 
 nonisolated func extractRGBVectors(from image: UIImage) -> [simd_float3]? {
 	guard let cgImage = image.cgImage,
@@ -129,4 +130,33 @@ nonisolated func rgbToHex(_ rgb: simd_float3) -> String {
 	let b = Int(simd_clamp(rgb.z, 0.0, 1.0) * 255.0)
 	
 	return String(format: "#%02X%02X%02X", r, g, b)
+}
+
+nonisolated func averageColor(from hexStrings: [String]) -> String? {
+	var totalRed: CGFloat = 0
+	var totalGreen: CGFloat = 0
+	var totalBlue: CGFloat = 0
+	
+	let validColors = hexStrings.compactMap { UIColor(hex: $0) }
+	guard !validColors.isEmpty else { return nil }
+	
+	for color in validColors {
+		var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+		color.getRed(&r, green: &g, blue: &b, alpha: &a)
+		
+		totalRed += r
+		totalGreen += g
+		totalBlue += b
+	}
+	
+	let count = CGFloat(validColors.count)
+	let avgRed = totalRed / count
+	let avgGreen = totalGreen / count
+	let avgBlue = totalBlue / count
+	
+	let rInt = Int(round(avgRed * 255.0))
+	let gInt = Int(round(avgGreen * 255.0))
+	let bInt = Int(round(avgBlue * 255.0))
+	
+	return String(format: "#%02X%02X%02X", rInt, gInt, bInt)
 }
