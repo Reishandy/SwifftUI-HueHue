@@ -9,29 +9,46 @@ import Foundation
 import SwiftUI
 import Photos
 
-func fetchImage(
+nonisolated func fetchPHassets(localIdentifiers: [String]? = nil) -> [PHAsset] {
+	let fetchOptions = PHFetchOptions()
+	fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+	
+	var fetchResult: PHFetchResult<PHAsset> = PHFetchResult<PHAsset>()
+	if let localIdentifiers {
+		fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: localIdentifiers, options: nil)
+	} else {
+		fetchResult = PHAsset.fetchAssets(with: .image, options: fetchOptions)
+	}
+	
+	var phassets: [PHAsset] = []
+	fetchResult.enumerateObjects { asset, _, _ in
+		phassets.append(asset)
+	}
+	return phassets
+}
+
+nonisolated func fetchImage(
     asset: PHAsset,
-    deliveryMode: PHImageRequestOptionsDeliveryMode = .opportunistic,
     targetSize: CGSize
 ) async -> UIImage? {
     let manager = PHImageManager.default()
     let options = PHImageRequestOptions()
     options.isNetworkAccessAllowed = true // iCloud support so that can fetch
-    options.deliveryMode = deliveryMode
+	options.deliveryMode = .highQualityFormat
     
-    let fetchedImage: UIImage? = await withCheckedContinuation { continuation in
-        manager.requestImage(
-            for: asset,
-            targetSize: targetSize,
-            contentMode: .aspectFill,
-            options: options
-        ) { result, info in
-            let isDegraded = info?[PHImageResultIsDegradedKey] as? Bool ?? false
-            if !isDegraded {
-                continuation.resume(returning: result)
-            }
-        }
-    }
-    
-    return fetchedImage
+	return await withCheckedContinuation { continuation in
+		var didResume = false
+		
+		manager.requestImage(
+			for: asset,
+			targetSize: targetSize,
+			contentMode: .aspectFill,
+			options: options
+		) { result, info in
+			if !didResume {
+				didResume = true
+				continuation.resume(returning: result)
+			}
+		}
+	}
 }

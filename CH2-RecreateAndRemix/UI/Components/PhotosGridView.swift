@@ -10,6 +10,7 @@ import Photos
 
 struct PhotosGridView: View {
     let photoSources: [PhotoSource]
+	let photoMetadataDict: [String: PhotoMetadata]
     let isReversed: Bool
     let columnCount: Int
     let photoItemHeight: CGFloat
@@ -41,6 +42,7 @@ struct PhotosGridView: View {
     
     init(
         photoSources: [PhotoSource],
+		photoMetadatas: [PhotoMetadata],
         isReversed: Bool,
         columnCount: Int = 3,
         photoItemHeight: CGFloat = 130
@@ -49,6 +51,9 @@ struct PhotosGridView: View {
         self.isReversed = isReversed
         self.columnCount = columnCount
         self.photoItemHeight = photoItemHeight
+		self.photoMetadataDict = Dictionary(
+			uniqueKeysWithValues: photoMetadatas.map { ($0.phaccessLocalIdentifier, $0) }
+		)
     }
     
     var body: some View {
@@ -98,25 +103,33 @@ struct PhotosGridView: View {
                 }
                 
                 ForEach(photoSources) { photoSource in
-                    // Using opportunistic for thumbnail
-                    // 300x300 seems to be a decent size
-                    PhotoItemView(
-                        photoSource: photoSource,
-                        frameHeight: photoItemHeight,
-                        assetDeliveryMode: .opportunistic,
-                        assetTargetSize: CGSize(width: 300, height: 300)
-                    )
-                    .id(photoSource)
-                    .onAppear {
-                        if photoSource == photoSources[triggerIndex] {
-                            shouldPad = isReversed ? false : true
-                        }
-                    }
-                    .onDisappear {
-                        if photoSource == photoSources[triggerIndex] {
-                            shouldPad = isReversed ? true : false
-                        }
-                    }
+					NavigationLink(
+						destination: DebugScreen(
+							photoSource: photoSource,
+							photoMetadata: photoMetadataDict[photoSource.id] ?? PhotoMetadata(
+								phaccessLocalIdentifier: "Placeholder", category: PhotoCategory.uncategorized, colorPaletteHex: []
+							)
+						)
+					) {
+						// TODO: Update the photoItemView to accept metadata as optional
+						// and if passed then draw the category indicator
+						PhotoItemView(
+							photoSource: photoSource,
+							frameHeight: photoItemHeight,
+							assetTargetSize: CGSize(width: 300, height: 300)
+						)
+						.id(photoSource)
+						.onAppear {
+							if photoSource == photoSources[triggerIndex] {
+								shouldPad = isReversed ? false : true
+							}
+						}
+						.onDisappear {
+							if photoSource == photoSources[triggerIndex] {
+								shouldPad = isReversed ? true : false
+							}
+						}
+					}
                 }
             }
             .scrollTargetLayout()
@@ -148,6 +161,7 @@ struct PhotosGridView: View {
     
     PhotosGridView(
         photoSources: mockPhotos,
+		photoMetadatas: [],
         isReversed: true
     )
 }
