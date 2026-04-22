@@ -7,40 +7,47 @@
 
 import Foundation
 import SwiftUI
-import ColorKit
 import simd
 
-nonisolated func analyzeImage(image: UIImage, k: Int = 8) -> (category: PhotoCategory, colorPaletteHex: [String], density: [(hex: String, percentage: Double)]) {
+nonisolated func analyzeImage(image: UIImage, k: Int = 5, chromaDifferenceTreshold: Float = 5.0) -> (category: PhotoCategory, colorPaletteHex: [String]) {
 	guard let rgbVectors = extractRGBVectors(from: image) else {
-		return (.uncategorized, [], [])
+		return (.uncategorized, [])
 	}
 	
 	let labVectors = rgbVectors.map { rgbToLab($0) }
 	
 	let clusters = runKMeansPlusPlus(pixels: labVectors, k: k)
 	
-	let sortedClusters = clusters.sorted { $0.count > $1.count }
+	let sortedClusters = clusters.sorted { clusterA, clusterB in
+		let a1 = clusterA.centroid.y
+		let b1 = clusterA.centroid.z
+		let chroma1 = sqrt((a1 * a1) + (b1 * b1))
+		
+		let a2 = clusterB.centroid.y
+		let b2 = clusterB.centroid.z
+		let chroma2 = sqrt((a2 * a2) + (b2 * b2))
+		
+		let chromaDiff = abs(chroma1 - chroma2)
+		
+		if chromaDiff < chromaDifferenceTreshold {
+			return clusterA.count > clusterB.count
+		}
+		
+		return chroma1 > chroma2
+	}
 	
-	let totalPixels = Double(rgbVectors.count)
-	var density: [(hex: String, percentage: Double)] = []
-	var topColors: [String] = []
+	var colors: [String] = []
 	
 	for cluster in sortedClusters {
 		let rgb = labToRgb(cluster.centroid)
 		let hex = rgbToHex(rgb)
-		let percentage = Double(cluster.count) / totalPixels
 		
-		density.append((hex: hex, percentage: percentage))
-		
-		if topColors.count < 5 {
-			topColors.append(hex)
-		}
+		colors.append(hex)
 	}
 	
-	let primaryColor = averageColor(from: topColors)
-	let imageCategory = categorizeColor(colorHex: primaryColor ?? "")
+	let imageCategory = categorizeColor(colorHex: colors.first ?? "")
 	
-	return (imageCategory, topColors, density)
+	return (imageCategory, colors)
 }
 
 nonisolated func categorizeColor(colorHex: String) -> PhotoCategory {
@@ -69,16 +76,18 @@ nonisolated func categorizeColor(colorHex: String) -> PhotoCategory {
 		return .gray
 	}
 	
+	if h >= 15 && h <= 60 && b < 50 {
+		return .brown
+	}
+	
 	switch h {
-	case 0..<15:    return .red
-	case 15..<45:   return .orange
+	case 0..<20:    return .red
+	case 20..<45:   return .orange
 	case 45..<65:   return .yellow
-	case 65..<160:  return .green
-	case 160..<200: return .cyan
-	case 200..<260: return .blue
-	case 260..<300: return .purple
-	case 300..<345: return .pink
-	case 345...360: return .red
+	case 65..<170:  return .green
+	case 170..<260: return .blue
+	case 260..<330: return .purple
+	case 330...360: return .red
 	default:        return .uncategorized
 	}
 }

@@ -8,7 +8,6 @@
 import SwiftUI
 import SwiftData
 import Photos
-import ColorKit
 
 // TODO: Remove this
 struct DebugScreen: View {

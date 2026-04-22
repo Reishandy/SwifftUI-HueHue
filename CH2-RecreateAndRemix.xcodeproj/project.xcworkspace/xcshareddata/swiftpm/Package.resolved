@@ -1,13 +1,13 @@
 {
-  "originHash" : "7ebea117eab79b1df850c204a4fc068f1569dcc66dbc994b3126626c44db5f48",
+  "originHash" : "5538b44f0a99ec0b3f4418479c9fe5541c05a6a98aebaf2b9f46915d71cfcc03",
   "pins" : [
     {
-      "identity" : "colorkit",
+      "identity" : "uiimagecolors",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/Boris-Em/ColorKit.git",
+      "location" : "https://github.com/jathu/UIImageColors.git",
       "state" : {
-        "branch" : "master",
-        "revision" : "6e4375a6126eac0a29893c607ae318bdbe33310c"
+        "revision" : "e49e6c32ea556e9fa0109dc79686bea4a10d41a2",
+        "version" : "2.2.0"
       }
     }
   ],
