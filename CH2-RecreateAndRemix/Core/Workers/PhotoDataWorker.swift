@@ -40,7 +40,7 @@ actor PhotoDataWorker {
 		try modelContext.save()
 	}
 	
-	func categorizePhotos() async throws {
+	func categorizePhotos(batchSize: Int, imageSize: Int) async throws {
 		let uncategorizedRawValue = PhotoCategory.uncategorized.rawValue
 		
 		while true {
@@ -49,20 +49,45 @@ actor PhotoDataWorker {
 					photoMetadata.categoryRawValue == uncategorizedRawValue
 				},
 			)
-			descriptor.fetchLimit = 20
+			descriptor.fetchLimit = batchSize
 			let metadataBatch = try modelContext.fetch(descriptor)
 			
 			guard !metadataBatch.isEmpty else { break }
 			
-			for metadata in metadataBatch {
-				let assets = fetchPHassets(localIdentifiers: [metadata.phaccessLocalIdentifier])
-				guard let asset = assets.first else { continue }
-				guard let image = await fetchImage(asset: asset, targetSize: CGSize(width: 50, height: 50)) else { continue }
-				guard let result = try? analyzeImage(image: image) else { continue }
+			let categorizedResults = try await withThrowingTaskGroup(of: (id: PersistentIdentifier, category: PhotoCategory, colors: [String]).self) { group in
+				for metadata in metadataBatch {
+					let id = metadata.id
+					let localID = metadata.phaccessLocalIdentifier
+					
+					group.addTask {
+						let assets = fetchPHassets(localIdentifiers: [localID])
+						guard let asset = assets.first else {
+							return (id, .uncategorized, [])
+						}
+						
+						let targetSize = CGSize(width: imageSize, height: imageSize)
+						guard let image = await fetchImage(asset: asset, targetSize: targetSize) else {
+							return (id, .uncategorized, [])
+						}
+						
+						let result = try analyzeImage(image: image)
+						return (id, result.category, result.colorPaletteHex)
+					}
+				}
 				
-				metadata.category = result.category
-				metadata.categoryRawValue = result.category.rawValue
-				metadata.colorPaletteHex = result.colorPaletteHex
+				var resultsMap: [PersistentIdentifier: (category: PhotoCategory, colors: [String])] = [:]
+				for try await result in group {
+					resultsMap[result.id] = (result.category, result.colors)
+				}
+				return resultsMap
+			}
+			
+			for metadata in metadataBatch {
+				if let result = categorizedResults[metadata.id] {
+					metadata.category = result.category
+					metadata.categoryRawValue = result.category.rawValue
+					metadata.colorPaletteHex = result.colors
+				}
 			}
 			
 			try modelContext.save()

@@ -21,6 +21,8 @@ class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
 	var isCategorizing: Bool =  false
 	
 	private var needsAnotherCategorizingPass: Bool = false
+	private let categorizingRunBatchSize: Int = 10 // TODO: Change this
+	private let categorizingRunImageSize: Int = 100
 	
 	init(photoSourcesOverride: [PhotoSource]? = nil) {
 		do {
@@ -124,7 +126,10 @@ class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
 		repeat {
 			self.needsAnotherCategorizingPass = false
 			
-			try await self.photoDataWorker.categorizePhotos()
+			try await self.photoDataWorker.categorizePhotos(
+				batchSize: self.categorizingRunBatchSize,
+				imageSize: self.categorizingRunImageSize
+			)
 		} while self.needsAnotherCategorizingPass
 		
 		self.isCategorizing = false
