@@ -12,7 +12,7 @@ struct ContentView: View {
     var body: some View {
         TabView() {
             Tab("Collections", systemImage: "rectangle.stack.fill") {
-                Text("Collections Page")
+                CollectionsScreen()
             }
             
             Tab("Recents", systemImage: "photo.fill.on.rectangle.fill") {
