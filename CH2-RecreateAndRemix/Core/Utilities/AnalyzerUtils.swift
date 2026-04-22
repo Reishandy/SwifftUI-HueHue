@@ -9,7 +9,7 @@ import Foundation
 import SwiftUI
 import simd
 
-nonisolated func analyzeImage(image: UIImage, k: Int = 5, chromaDifferenceTreshold: Float = 5.0) -> (category: PhotoCategory, colorPaletteHex: [String]) {
+nonisolated func analyzeImage(image: UIImage, k: Int = 5, chromaDifferenceTreshold: Float = 5.0, minCoveragePercentage: Float = 0.05) -> (category: PhotoCategory, colorPaletteHex: [String]) {
 	guard let rgbVectors = extractRGBVectors(from: image) else {
 		return (.uncategorized, [])
 	}
@@ -18,7 +18,18 @@ nonisolated func analyzeImage(image: UIImage, k: Int = 5, chromaDifferenceTresho
 	
 	let clusters = runKMeansPlusPlus(pixels: labVectors, k: k)
 	
+	let totalPixels = Float(clusters.reduce(0) { $0 + $1.count })
+	
 	let sortedClusters = clusters.sorted { clusterA, clusterB in
+		let percentageA = Float(clusterA.count) / totalPixels
+		let percentageB = Float(clusterB.count) / totalPixels
+		
+		let isAValid = percentageA >= minCoveragePercentage
+		let isBValid = percentageB >= minCoveragePercentage
+		
+		if isAValid && !isBValid { return true }
+		if !isAValid && isBValid { return false }
+		
 		let a1 = clusterA.centroid.y
 		let b1 = clusterA.centroid.z
 		let chroma1 = sqrt((a1 * a1) + (b1 * b1))
@@ -76,7 +87,7 @@ nonisolated func categorizeColor(colorHex: String) -> PhotoCategory {
 		return .gray
 	}
 	
-	if h >= 15 && h <= 50 && b < 50 {
+	if h >= 15 && h <= 50 && b < 70 {
 		return .brown
 	}
 	
