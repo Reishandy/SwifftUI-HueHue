@@ -34,8 +34,17 @@ struct CollectionsScreen: View {
                                     .padding(.top, 150)
 
                             }
-                            GlassCardDefault(color:.blue)
-                            GlassCardDefault(color:.yellow)
+                            ZStack{
+                                GlassCardDefault(color:.blue)
+                                GlassCardShapeBlue()
+                            }
+                            
+                            ZStack{
+                                GlassCardDefault(color:.yellow)
+                                GlassCardShapeYellow()
+                            }
+                            
+                            
                             GlassCardDefault(color:.white)
                         }
                         .padding()
