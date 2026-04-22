@@ -11,11 +11,6 @@ struct CollectionsScreen: View {
     var body: some View {
         NavigationStack{
             ZStack {
-                
-                
-                Color(.white)
-                    .ignoresSafeArea()
-                
                 VStack(spacing: 20) {
                     Text("Collection")
                         .font(.largeTitle.bold())
@@ -24,45 +19,30 @@ struct CollectionsScreen: View {
                     
                     ScrollView {
                         VStack(spacing: 25) {
-                            GlassCardRed()
-                            GlassCardBlue()
-                            GlassCardDefault()
-                            GlassCardDefault()
+                            ZStack{
+                                GlassCardDefault(color: .red)
+                                Triangle()
+                                    .frame(width: 110, height: 80)
+                                    .foregroundStyle(Color.red.opacity(0.5))
+                                    .padding(.leading, 120)
+                                    .padding(.top, 120)
+                                
+                                Triangle()
+                                    .frame(width: 80, height:50)
+                                    .foregroundStyle(Color.red.opacity(0.5))
+                                    .padding(.leading, 20)
+                                    .padding(.top, 150)
+
+                            }
+                            GlassCardDefault(color:.blue)
+                            GlassCardDefault(color:.yellow)
+                            GlassCardDefault(color:.white)
                         }
                         .padding()
                     }
                 }
             }
         }
-    }
-}
-
-struct PhotoDisplay: View {
-    var body: some View{
-        HStack(spacing: -10){
-            Rectangle()
-                .fill(Color.gray)
-                .frame(width: 80, height: 110)
-                .rotationEffect(.degrees(-10))
-            
-            Rectangle()
-                .fill(Color.gray)
-                .frame(width: 80, height: 110)
-                .rotationEffect(.degrees(8))
-                .padding(.bottom, 40)
-            
-            Rectangle()
-                .fill(Color.gray)
-                .frame(width: 80, height: 110)
-                .rotationEffect(.degrees(-5))
-                .padding(.top,20)
-
-            Rectangle()
-                .fill(Color.gray)
-                .frame(width: 80, height: 110)
-                .rotationEffect(.degrees(5))
-        }
-        .padding(.bottom, 20)
     }
 }
 

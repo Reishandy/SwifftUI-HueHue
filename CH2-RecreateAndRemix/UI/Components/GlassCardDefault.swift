@@ -8,111 +8,70 @@
 import SwiftUI
 
 struct GlassCardDefault: View {
+    var color: Color
     var body: some View {
-                ZStack{
-                    PhotoDisplay()
-                    
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(Color.blue.opacity(0.1))
-                        .fill(.ultraThinMaterial)
-                        .frame(width: 300, height: 100)
-                    
-                        .shadow(color: Color.gray, radius: 5)
-                        .padding(.top, 100)
-                    
-                   
-                    ZStack{
-                        Circle()
-                            .fill(Color.white.opacity(0.1))
-                            .fill(.ultraThinMaterial)
-                            .frame(width: 40)
-                    
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 20))
-                    }
-                    .padding(.leading, 220)
-                    .padding(.top, 80)
-                    }
-    }
-}
-
-struct GlassCardRed: View {
-    var body: some View {
-        NavigationStack {
+        NavigationStack{
             ZStack{
                 PhotoDisplay()
-                ZStack{
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(Color.red.opacity(0.5))
-                    //blur effect?
-                    
-                        .frame(width: 300, height: 100)
-                    
-                        .shadow(color: Color.gray, radius: 5)
-                        .padding(.top, 100)
-                    
-                    Image(systemName:"triangle.fill")
-                        .font(.system(size:80))
-                        .foregroundStyle(.red.opacity(0.6))
-                        .padding(.top, 120)
-                        .padding(.leading, 100)
-                }
                 
-                NavigationLink{
-                    RecentsScreen()
-                } label: {
-                    ZStack{
-                        Circle()
-                            .fill(Color.white.opacity(0.1))
-                            .fill(.ultraThinMaterial)
-                            .frame(width: 40)
-                        
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 20))
-                            .foregroundStyle(.black)
-                    }
-                    .padding(.leading, 220)
-                    .padding(.top, 80)
-                }
-            }
-        }
-    }
-}
-
-struct GlassCardBlue: View {
-    var body: some View {
-        ZStack{
-            PhotoDisplay()
-            ZStack{
                 RoundedRectangle(cornerRadius: 20)
-                    .fill(Color.blue.opacity(0.5))
-                //blur effect?
-                
+                    .fill(color.opacity(0.5))
+                //                        .fill(.ultraThinMaterial)
                     .frame(width: 300, height: 100)
                 
                     .shadow(color: Color.gray, radius: 5)
                     .padding(.top, 100)
                 
-                    
-                
+                NavigationLink{
+                    RecentsScreen()
+                } label:{
+                    ZStack{
+                        Circle()
+                            .fill(Color.white.opacity(0.1))
+                            .frame(width: 40)
+                            .glassEffect()
+                        
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 20))
+                            .foregroundStyle(Color.black)
+                    }
+                    .padding(.leading, 220)
+                    .padding(.top, 80)
+                }
             }
-            
-            ZStack{
-                Circle()
-                    .fill(Color.white.opacity(0.1))
-                    .fill(.ultraThinMaterial)
-                    .frame(width: 40)
-                
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 20))
-            }
-            .padding(.leading, 220)
-            .padding(.top, 80)
-
         }
     }
 }
 
+struct PhotoDisplay: View {
+    var body: some View{
+        HStack(spacing: -10){
+            Rectangle()
+                .fill(Color.gray)
+                .frame(width: 80, height: 110)
+                .rotationEffect(.degrees(-10))
+            
+            Rectangle()
+                .fill(Color.gray)
+                .frame(width: 80, height: 110)
+                .rotationEffect(.degrees(8))
+                .padding(.bottom, 40)
+            
+            Rectangle()
+                .fill(Color.gray)
+                .frame(width: 80, height: 110)
+                .rotationEffect(.degrees(-5))
+                .padding(.top,20)
+            
+            Rectangle()
+                .fill(Color.gray)
+                .frame(width: 80, height: 110)
+                .rotationEffect(.degrees(5))
+        }
+        .padding(.bottom, 20)
+    }
+}
+
 #Preview {
-    GlassCardRed()
+    GlassCardDefault(color: .blue)
 }
