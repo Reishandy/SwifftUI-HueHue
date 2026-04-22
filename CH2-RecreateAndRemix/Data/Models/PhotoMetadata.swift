@@ -15,11 +15,13 @@ class PhotoMetadata {
     var category: PhotoCategory
 	var categoryRawValue: String
 	var colorPaletteHex: [String]
+	var dateAdded: Date
     
 	init(phaccessLocalIdentifier: String, category: PhotoCategory, colorPaletteHex: [String]) {
         self.phaccessLocalIdentifier = phaccessLocalIdentifier
 		self.category = category
 		self.categoryRawValue = category.rawValue
 		self.colorPaletteHex = colorPaletteHex
+		self.dateAdded = .now
     }
 }

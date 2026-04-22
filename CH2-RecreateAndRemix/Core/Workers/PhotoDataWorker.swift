@@ -40,7 +40,7 @@ actor PhotoDataWorker {
 		try modelContext.save()
 	}
 	
-	func categorizePhotos(batchSize: Int, imageSize: Int) async throws {
+	func categorizePhotos() async throws {
 		let uncategorizedRawValue = PhotoCategory.uncategorized.rawValue
 		
 		while true {
@@ -48,48 +48,24 @@ actor PhotoDataWorker {
 				predicate: #Predicate<PhotoMetadata> { photoMetadata in
 					photoMetadata.categoryRawValue == uncategorizedRawValue
 				},
-				// TODO: SortBy Date Added
+				sortBy: [SortDescriptor(\.dateAdded)]
 			)
-			descriptor.fetchLimit = batchSize
-			let metadataBatch = try modelContext.fetch(descriptor)
+			descriptor.fetchLimit = 1
+			let metadatas = try modelContext.fetch(descriptor)
 			
-			guard !metadataBatch.isEmpty else { break }
+			guard let metadata = metadatas.first else { break }
 			
-			let categorizedResults = try await withThrowingTaskGroup(of: (id: PersistentIdentifier, category: PhotoCategory, colors: [String]).self) { group in
-				for metadata in metadataBatch {
-					let id = metadata.id
-					let localID = metadata.phaccessLocalIdentifier
-					
-					group.addTask {
-						let assets = fetchPHassets(localIdentifiers: [localID])
-						guard let asset = assets.first else {
-							return (id, .uncategorized, [])
-						}
-						
-						let targetSize = CGSize(width: imageSize, height: imageSize)
-						guard let image = await fetchImage(asset: asset, targetSize: targetSize) else {
-							return (id, .uncategorized, [])
-						}
-						
-						let result = analyzeImage(image: image)
-						return (id, result.category, result.colorPaletteHex)
-					}
-				}
-				
-				var resultsMap: [PersistentIdentifier: (category: PhotoCategory, colors: [String])] = [:]
-				for try await result in group {
-					resultsMap[result.id] = (result.category, result.colors)
-				}
-				return resultsMap
-			}
+			let assets = fetchPHassets(localIdentifiers: [metadata.phaccessLocalIdentifier])
+			guard let asset = assets.first else { continue }
 			
-			for metadata in metadataBatch {
-				if let result = categorizedResults[metadata.id] {
-					metadata.category = result.category
-					metadata.categoryRawValue = result.category.rawValue
-					metadata.colorPaletteHex = result.colors
-				}
-			}
+			let targetSize = CGSize(width: 50, height: 50)
+			guard let image = await fetchImage(asset: asset, targetSize: targetSize) else { continue }
+			
+			let result = analyzeImage(image: image)
+			
+			metadata.category = result.category
+			metadata.categoryRawValue = result.category.rawValue
+			metadata.colorPaletteHex = result.colorPaletteHex
 			
 			try modelContext.save()
 		}

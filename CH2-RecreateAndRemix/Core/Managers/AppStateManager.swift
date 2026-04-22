@@ -126,10 +126,7 @@ class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
 		repeat {
 			self.needsAnotherCategorizingPass = false
 			
-			try await self.photoDataWorker.categorizePhotos(
-				batchSize: self.categorizingRunBatchSize,
-				imageSize: self.categorizingRunImageSize
-			)
+			try await self.photoDataWorker.categorizePhotos()
 		} while self.needsAnotherCategorizingPass
 		
 		self.isCategorizing = false
