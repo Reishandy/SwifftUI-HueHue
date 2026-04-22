@@ -9,8 +9,8 @@ import SwiftUI
 
 struct RecentsTitleView: View {
     let totalImages: Int
-    let isProcessing: Bool      // TODO: Replace this with VM later
-    let processedImages: Int    // TODO: Replace this with VM later
+    let processedImages: Int
+    let isProcessing: Bool
     
     var body: some View {
         VStack(alignment: .leading) {
@@ -23,24 +23,34 @@ struct RecentsTitleView: View {
                 Text(isProcessing ? "Categorizing images \(processedImages)/\(totalImages)" : "\(totalImages) Images")
                     .opacity(0.6)
                     .fixedSize()
+                    .contentTransition(.interpolate)
                 
                 if isProcessing {
-                    ProgressView()
+                    Image(systemName: "square.grid.2x2")
+						.opacity(0.6)
+						.font(.caption)
+                        .symbolEffect(.bounce.down, options: .repeat(.periodic(delay: 0.5)))
+                        .transition(.opacity.combined(with: .scale))
                 }
             }
             .padding(.top, -20)
+            .animation(.easeInOut, value: isProcessing)
         }
     }
 }
 
 #Preview("Processing") {
     RecentsTitleView(
-        totalImages: 4321, isProcessing: true, processedImages: 347
+        totalImages: 4321,
+        processedImages: 432,
+        isProcessing: true
     )
 }
 
 #Preview("Static") {
     RecentsTitleView(
-        totalImages: 4321, isProcessing: false, processedImages: 347
+        totalImages: 4321,
+        processedImages: 432,
+        isProcessing: false
     )
 }
