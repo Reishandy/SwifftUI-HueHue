@@ -25,8 +25,11 @@ struct GlassCardDefault: View {
 //                GlassCardShapeBlue()
 //                GlassCardShapeYellow()
                 
+//                GlassCardShapeOrange()
+//                GlassCardShapeRed()
+                
                 NavigationLink{
-                    RecentsScreen()
+                    CategoryScreen()
                 } label:{
                     ZStack{
                         Circle()
@@ -43,6 +46,41 @@ struct GlassCardDefault: View {
                 }
             }
         }
+    }
+}
+
+struct GlassCardShapeRed: View{
+    var body: some View{
+        Image("RedShape2")
+            .resizable()
+            .frame(width: 250, height: 80)
+            .padding(.top, 120)
+            .padding(.trailing, 30)
+    }
+}
+
+struct GlassCardShapeOrange: View{
+    var body: some View{
+        Image("OrangeShape")
+            .resizable()
+            .frame(width: 100, height: 100)
+            .opacity(0.7)
+            .padding(.top, 100)
+            .padding(.leading, 80)
+        
+        Image("OrangeShape")
+            .resizable()
+            .frame(width: 50, height: 50)
+            .opacity(0.7)
+            .padding(.top, 120)
+            .padding(.trailing, 200)
+        
+        Image("OrangeShape")
+            .resizable()
+            .frame(width: 30, height: 30)
+            .opacity(0.7)
+            .padding(.top, 70)
+            .padding(.trailing, 100)
     }
 }
 
@@ -77,5 +115,5 @@ struct PhotoDisplay: View {
 }
 
 #Preview {
-    GlassCardDefault(color: .yellow)
+    GlassCardDefault(color: .red)
 }

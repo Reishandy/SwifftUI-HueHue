@@ -19,24 +19,30 @@ struct CollectionsScreen: View {
                     
                     ScrollView {
                         VStack(spacing: 25) {
+//                            ZStack{
+//                                GlassCardDefault(color: .red)
+//                                Triangle()
+//                                    .frame(width: 110, height: 80)
+//                                    .foregroundStyle(Color.red.opacity(0.5))
+//                                    .padding(.leading, 120)
+//                                    .padding(.top, 120)
+//                                
+//                                Triangle()
+//                                    .frame(width: 80, height:50)
+//                                    .foregroundStyle(Color.red.opacity(0.5))
+//                                    .padding(.leading, 20)
+//                                    .padding(.top, 150)
+//
+//                            }
+                            
                             ZStack{
                                 GlassCardDefault(color: .red)
-                                Triangle()
-                                    .frame(width: 110, height: 80)
-                                    .foregroundStyle(Color.red.opacity(0.5))
-                                    .padding(.leading, 120)
-                                    .padding(.top, 120)
-                                
-                                Triangle()
-                                    .frame(width: 80, height:50)
-                                    .foregroundStyle(Color.red.opacity(0.5))
-                                    .padding(.leading, 20)
-                                    .padding(.top, 150)
-
+                                GlassCardShapeRed()
                             }
+                            
                             ZStack{
-                                GlassCardDefault(color:.blue)
-                                GlassCardShapeBlue()
+                                GlassCardDefault(color: .orange)
+                                GlassCardShapeOrange()
                             }
                             
                             ZStack{
@@ -44,6 +50,10 @@ struct CollectionsScreen: View {
                                 GlassCardShapeYellow()
                             }
                             
+                            ZStack{
+                                GlassCardDefault(color:.blue)
+                                GlassCardShapeBlue()
+                            }
                             
                             GlassCardDefault(color:.white)
                         }
