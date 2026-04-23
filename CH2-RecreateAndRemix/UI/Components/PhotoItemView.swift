@@ -9,46 +9,43 @@ import SwiftUI
 import Photos
 
 struct PhotoItemView: View {
-    let photoSource: PhotoSource
-    var frameHeight: CGFloat = 130
-    var assetTargetSize: CGSize = PHImageManagerMaximumSize
-    
-    @State private var imageToShow: UIImage?
-    
-    var body: some View {
-        Color.gray.opacity(0.6)
-            .aspectRatio(contentMode: .fill)
-            .overlay {
-                if let imageToShow {
-                    Image(uiImage: imageToShow)
-                        .resizable()
-                        .scaledToFill()
-                } else {
-                    ProgressView()
-                }
-            }
-            .frame(height: frameHeight)
-            .clipShape(RoundedRectangle(cornerRadius: 4))
-            .task {
-                await populateImageToShow()
-            }
-    }
-    
-    private func populateImageToShow() async {
-        switch photoSource {
-        case .real(let asset):
-            self.imageToShow = await fetchImage(
-                asset: asset,
-                targetSize: assetTargetSize
-            )
-        case .dummy(let uiImage, _):
-            self.imageToShow = uiImage
-        }
-    }
-    
-    
+	let photoSource: PhotoSource
+	var assetTargetSize: CGSize = PHImageManagerMaximumSize
+	
+	@State private var imageToShow: UIImage?
+	
+	var body: some View {
+		ZStack {
+			if let imageToShow {
+				Image(uiImage: imageToShow)
+					.resizable()
+					.scaledToFill()
+			} else {
+				Color.gray.opacity(0.6)
+					.overlay {
+						ProgressView()
+					}
+					.scaledToFill()
+			}
+		}
+		.task {
+			await populateImageToShow()
+		}
+	}
+	
+	private func populateImageToShow() async {
+		switch photoSource {
+		case .real(let asset):
+			self.imageToShow = await fetchImage(
+				asset: asset,
+				targetSize: assetTargetSize
+			)
+		case .dummy(let uiImage, _):
+			self.imageToShow = uiImage
+		}
+	}
 }
 
 #Preview {
-    PhotoItemView(photoSource: PhotoSource.dummy(UIImage(named: "placeholder")!, "id"))
+	PhotoItemView(photoSource: PhotoSource.dummy(UIImage(named: "placeholder")!, "id"))
 }

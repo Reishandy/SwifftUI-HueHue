@@ -11,10 +11,10 @@ import Photos
 
 struct RecentsScreen: View {
 	@Environment(AppStateManager.self) private var appStateManager
+	@Environment(\.horizontalSizeClass) var horizontalSizeClass
 	
 	@Query private var photoMetadatas: [PhotoMetadata]
-	
-	var categorizedCount: Int {
+	private var categorizedCount: Int {
 		photoMetadatas.filter { $0.category != .uncategorized }.count
 	}
     
@@ -45,7 +45,8 @@ struct RecentsScreen: View {
                         PhotosGridView(
 							photoSources: appStateManager.photoSources,
 							photoMetadatas: photoMetadatas,
-							isReversed: true
+							isRecents: true,
+							columnCount: horizontalSizeClass == .compact ? 3 : 4
 						)
                     }
                 @unknown default:
