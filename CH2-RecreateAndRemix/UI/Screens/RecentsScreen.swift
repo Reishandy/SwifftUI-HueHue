@@ -45,7 +45,7 @@ struct RecentsScreen: View {
                         PhotosGridView(
 							photoSources: appStateManager.photoSources,
 							photoMetadatas: photoMetadatas,
-							isReversed: true,
+							isRecents: true,
 							columnCount: horizontalSizeClass == .compact ? 3 : 4
 						)
                     }

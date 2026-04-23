@@ -13,7 +13,7 @@ struct PhotosGridView: View {
 	
 	let photoSources: [PhotoSource]
 	let photoMetadataDict: [String: PhotoMetadata]
-	let isReversed: Bool
+	let isRecents: Bool
 	let columnCount: Int
 	let rowCount: Int
 	
@@ -36,8 +36,8 @@ struct PhotosGridView: View {
 		 above is for isReversed, if not then we place thre trigger
 		 at the 2nd to last row first column.
 		 */
-		let targetVisualIndex = isReversed ? (columnCount * 2) - 1 : (photoSources.count - 1) - columnCount - 2
-		let calculatedIndex = isReversed ? targetVisualIndex - missingItems : targetVisualIndex + missingItems
+		let targetVisualIndex = isRecents ? (columnCount * 2) - 1 : (photoSources.count - 1) - columnCount - 2
+		let calculatedIndex = isRecents ? targetVisualIndex - missingItems : targetVisualIndex + missingItems
 		
 		// Ensure index out bound not happening
 		return max(0, min(calculatedIndex, photoSources.count - 1))
@@ -46,11 +46,11 @@ struct PhotosGridView: View {
 	init(
 		photoSources: [PhotoSource],
 		photoMetadatas: [PhotoMetadata],
-		isReversed: Bool,
+		isRecents: Bool,
 		columnCount: Int,
 	) {
-		self.photoSources = isReversed ? photoSources.reversed() : photoSources
-		self.isReversed = isReversed
+		self.photoSources = isRecents ? photoSources.reversed() : photoSources
+		self.isRecents = isRecents
 		self.columnCount = columnCount
 		self.rowCount = (columnCount * 2) - 1
 		self.photoMetadataDict = Dictionary(
@@ -119,23 +119,37 @@ struct PhotosGridView: View {
 							)
 							.navigationTransition(.zoom(sourceID: photoSource.id, in: photoNamespace))
 						) {
-							// TODO: Update the photoItemView to accept metadata as optional
-							// and if passed then draw the category indicator
-							PhotoItemView(
-								photoSource: photoSource,
-								assetTargetSize: CGSize(width: 300, height: 300)
+							let color = getCategoryColor(
+								category: photoMetadataDict[photoSource.id]?.category
 							)
-							.frame(width: cellWidth, height: cellHeight)
-							.clipShape(RoundedRectangle(cornerRadius: 4))
+							
+							ZStack(alignment: .bottomTrailing) {
+								PhotoItemView(
+									photoSource: photoSource,
+									assetTargetSize: CGSize(width: 300, height: 300)
+								)
+								.frame(width: cellWidth, height: cellHeight)
+								.clipShape(RoundedRectangle(cornerRadius: 4))
+								
+								if isRecents {
+									// TODO: Replace shape
+									Image(systemName: "circle.fill")
+										.font(.title3)
+										.foregroundStyle(color)
+										.shadow(radius: 6)
+										.shadow(radius: 6)
+										.padding([.trailing, .bottom], 6)
+								}
+							}
 							.id(photoSource)
 							.onAppear {
 								if photoSource == photoSources[triggerIndex] {
-									shouldPad = isReversed ? false : true
+									shouldPad = isRecents ? false : true
 								}
 							}
 							.onDisappear {
 								if photoSource == photoSources[triggerIndex] {
-									shouldPad = isReversed ? true : false
+									shouldPad = isRecents ? true : false
 								}
 							}
 							.matchedTransitionSource(id: photoSource.id, in: photoNamespace)
@@ -151,7 +165,7 @@ struct PhotosGridView: View {
 		.scrollPosition($scrollPosition)
 		.onAppear {
 			// Small delay to let lazy grid render first
-			if isReversed && !initialScrollDone {
+			if isRecents && !initialScrollDone {
 				DispatchQueue.main.async {
 					scrollPosition.scrollTo(edge: .bottom)
 					initialScrollDone = true
@@ -160,8 +174,41 @@ struct PhotosGridView: View {
 		}
 		.onChange(of: photoSources.count) {
 			withAnimation {
-				scrollPosition.scrollTo(edge: isReversed ? .bottom : .top)
+				scrollPosition.scrollTo(edge: isRecents ? .bottom : .top)
 			}
+		}
+	}
+	
+	private func getCategoryColor(category: PhotoCategory?) -> Color {
+		guard let category = category else {
+			return .white
+		}
+		
+		switch category {
+		case .black:
+			return .black
+		case .blue:
+			return .blue
+		case .brown:
+			return .brown
+		case .gray:
+			return .gray
+		case .green:
+			return .green
+		case .orange:
+			return .orange
+		case .pink:
+			return .pink
+		case .purple:
+			return .purple
+		case .red:
+			return .red
+		case .white:
+			return .white
+		case .yellow:
+			return .yellow
+		case .uncategorized:
+			return .white
 		}
 	}
 }
@@ -174,7 +221,7 @@ struct PhotosGridView: View {
 	PhotosGridView(
 		photoSources: mockPhotos,
 		photoMetadatas: [],
-		isReversed: true,
+		isRecents: true,
 		columnCount: 3
 	)
 }
