@@ -15,6 +15,7 @@ struct PhotoDetailScreen: View {
 		PhotoItemView(photoSource: photoSource)
 			.frame(maxWidth: .infinity, maxHeight: .infinity)
 			.ignoresSafeArea()
+			.toolbar(.hidden, for: .tabBar)
 	}
 }
 
