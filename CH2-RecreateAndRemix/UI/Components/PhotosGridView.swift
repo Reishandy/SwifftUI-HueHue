@@ -9,6 +9,8 @@ import SwiftUI
 import Photos
 
 struct PhotosGridView: View {
+	@Namespace private var photoNamespace
+	
     let photoSources: [PhotoSource]
 	let photoMetadataDict: [String: PhotoMetadata]
     let isReversed: Bool
@@ -111,6 +113,7 @@ struct PhotosGridView: View {
 								phaccessLocalIdentifier: "Placeholder", category: PhotoCategory.uncategorized, colorPaletteHex: []
 							)
 						)
+						.navigationTransition(.zoom(sourceID: photoSource.id, in: photoNamespace))
 					) {
 						// TODO: Update the photoItemView to accept metadata as optional
 						// and if passed then draw the category indicator
@@ -130,6 +133,7 @@ struct PhotosGridView: View {
 								shouldPad = isReversed ? true : false
 							}
 						}
+						.matchedTransitionSource(id: photoSource.id, in: photoNamespace)
 					}
                 }
             }
