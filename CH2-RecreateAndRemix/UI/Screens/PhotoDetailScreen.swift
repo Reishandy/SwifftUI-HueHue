@@ -14,6 +14,7 @@ struct PhotoDetailScreen: View {
 	@Namespace private var sheetAnimation
 	@State private var isSheetPresented = false
 	@State private var isToolbarVisible: Bool = true
+	@State private var currentSheetDetent: PresentationDetent = .medium
 	
 	var body: some View {
 		ZStack {
@@ -42,25 +43,28 @@ struct PhotoDetailScreen: View {
 			}
 			
 			ToolbarItem(placement: .bottomBar) {
-				// TODO: Sheet
-				Text("Color Palette")
-					.fixedSize()
-					.padding(.horizontal)
-					.padding(.vertical, 12)
-					.onTapGesture {
-						isSheetPresented = true
-					}
-					.matchedTransitionSource(id: "sheetSource", in: sheetAnimation)
+				Button {
+					isSheetPresented = true
+				} label: {
+					Text("Color Palette")
+						.frame(width: 100)
+				}
+				.buttonStyle(.borderless)
+				.padding(.horizontal)
+				.padding(.vertical, 12)
+				.matchedTransitionSource(id: "sheetSource", in: sheetAnimation)
 			}
 		}
 		.toolbar(.hidden, for: .tabBar)
 		.toolbar(isToolbarVisible ? .visible : .hidden, for: .navigationBar, .bottomBar)
 		.statusBarHidden(!isToolbarVisible)
 		.sheet(isPresented: $isSheetPresented) {
-			VStack {
-				Text("Placeholder")
-			}
-			.presentationDetents([.medium, .large])
+			// TODO: Make this slide able from the button
+			ColorPaletteView(
+				colorPaletteHex: photoMetadata.colorPaletteHex,
+				isFullScreen: currentSheetDetent == .large ? true : false
+			)
+			.presentationDetents([.medium, .large], selection: $currentSheetDetent)
 			.navigationTransition(.zoom(sourceID: "sheetSource", in: sheetAnimation))
 		}
 	}
@@ -73,7 +77,7 @@ struct PhotoDetailScreen: View {
 			photoMetadata: PhotoMetadata(
 				phaccessLocalIdentifier: "1",
 				category: PhotoCategory.red,
-				colorPaletteHex: [UIColor.black.hex, UIColor.white.hex, UIColor.blue.hex]
+				colorPaletteHex: [UIColor.red.hex, UIColor.blue.hex, UIColor.green.hex, UIColor.yellow.hex, UIColor.purple.hex]
 			)
 		)
 	}
