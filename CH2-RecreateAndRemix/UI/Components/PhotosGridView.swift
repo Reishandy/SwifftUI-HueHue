@@ -198,7 +198,7 @@ struct PhotosGridView: View {
 		case .orange:
 			return .orange
 		case .pink:
-			return .pink
+			return .pink.opacity(0.5)
 		case .purple:
 			return .purple
 		case .red:
