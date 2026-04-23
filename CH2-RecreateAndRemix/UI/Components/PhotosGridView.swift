@@ -119,10 +119,6 @@ struct PhotosGridView: View {
 							)
 							.navigationTransition(.zoom(sourceID: photoSource.id, in: photoNamespace))
 						) {
-							let color = getCategoryColor(
-								category: photoMetadataDict[photoSource.id]?.category
-							)
-							
 							ZStack(alignment: .bottomTrailing) {
 								PhotoItemView(
 									photoSource: photoSource,
@@ -131,14 +127,8 @@ struct PhotosGridView: View {
 								.frame(width: cellWidth, height: cellHeight)
 								.clipShape(RoundedRectangle(cornerRadius: 4))
 								
-								if isRecents {
-									// TODO: Replace shape
-									Image(systemName: "circle.fill")
-										.font(.title3)
-										.foregroundStyle(color)
-										.shadow(radius: 6)
-										.shadow(radius: 6)
-										.padding([.trailing, .bottom], 6)
+								if isRecents, let category = photoMetadataDict[photoSource.id]?.category {
+									CategoryBadgeView(category: category)
 								}
 							}
 							.id(photoSource)
@@ -176,39 +166,6 @@ struct PhotosGridView: View {
 			withAnimation {
 				scrollPosition.scrollTo(edge: isRecents ? .bottom : .top)
 			}
-		}
-	}
-	
-	private func getCategoryColor(category: PhotoCategory?) -> Color {
-		guard let category = category else {
-			return .white
-		}
-		
-		switch category {
-		case .black:
-			return .black
-		case .blue:
-			return .blue
-		case .brown:
-			return .brown
-		case .gray:
-			return .gray
-		case .green:
-			return .green
-		case .orange:
-			return .orange
-		case .pink:
-			return .pink.mix(with: .white, by: 0.5)
-		case .purple:
-			return .purple
-		case .red:
-			return .red
-		case .white:
-			return .white
-		case .yellow:
-			return .yellow
-		case .uncategorized:
-			return .white
 		}
 	}
 }
