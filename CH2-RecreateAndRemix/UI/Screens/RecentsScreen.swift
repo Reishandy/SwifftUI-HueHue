@@ -49,6 +49,8 @@ struct RecentsScreen: View {
 				Text("Unknown Error")
 			}
 		}
+		.frame(maxWidth: .infinity)
+		.ignoresSafeArea()
 	}
 }
 
