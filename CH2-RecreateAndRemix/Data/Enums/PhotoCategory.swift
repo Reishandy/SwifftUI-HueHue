@@ -38,4 +38,21 @@ enum PhotoCategory : String, Codable, CaseIterable {
 			return .white
 		}
 	}
+	
+	var symbol: String {
+		switch self {
+		case .black:         	return "square.fill" // TODO: Change
+		case .blue:         	return "circle.fill"
+		case .brown:         	return "drop.fill" // TODO: Change
+		case .gray:          	return "pentagon.fill" // TODO: Change
+		case .green:         	return "leaf.fill"
+		case .orange:        	return "seal.fill"
+		case .pink:          	return "heart.fill"
+		case .purple:        	return "diamond.fill"
+		case .red:           	return "triangle.fill"
+		case .yellow:        	return "sparkle"
+		case .white:			return "cloud.fill" // TODO: Change
+		case .uncategorized:	return "questionmark.square.dashed"
+		}
+	}
 }
