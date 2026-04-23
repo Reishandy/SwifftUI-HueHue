@@ -8,6 +8,6 @@
 import Foundation
 
 enum Tab: String, Hashable {
-	case collections = "Collections"
-	case recents = "Recents"
+	case collections
+	case recents
 }

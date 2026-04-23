@@ -27,7 +27,7 @@ struct ContentView: View {
 					.tabItem {
 						VStack {
 							Image(systemName: "rectangle.stack.fill")
-							Text(Tab.collections.rawValue)
+							Text(Tab.collections.rawValue.capitalized)
 						}
 					}
 				
@@ -36,7 +36,7 @@ struct ContentView: View {
 					.tabItem {
 						VStack {
 							Image(systemName: "photo.fill.on.rectangle.fill")
-							Text(Tab.recents.rawValue)
+							Text(Tab.recents.rawValue.capitalized)
 						}
 					}
 			}

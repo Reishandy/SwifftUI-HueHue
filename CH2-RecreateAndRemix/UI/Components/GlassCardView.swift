@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct GlassCardView<Content: View>: View {
+struct GlassCardView: View {
 	var color: Color
 	
     var body: some View {
