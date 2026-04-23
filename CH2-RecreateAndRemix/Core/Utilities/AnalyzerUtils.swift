@@ -91,11 +91,14 @@ nonisolated func categorizeColor(colorHex: String) -> PhotoCategory {
 		return .pink
 	}
 	
-	if h >= 8 && h <= 45 {
+	if h >= 8 && h <= 47 {
 		if h <= 36 && b < 66 && s >= 25 && s < 75 {
 			return .brown
 		}
-		if h <= 40 && s < 35 && b < 96 {
+		if h <= 45 && s < 35 && b < 96 {
+			return .brown
+		}
+		if h > 36 && h <= 55 && b < 47 {
 			return .brown
 		}
 	}
@@ -104,11 +107,15 @@ nonisolated func categorizeColor(colorHex: String) -> PhotoCategory {
 		return .brown
 	}
 	
+	if h > 45 && h < 65 && b < 30 {
+		return .green
+	}
+	
 	switch h {
 	case 0..<15:    return .red
 	case 15..<38:   return .orange
-	case 38..<63:   return .yellow
-	case 63..<170:  return .green
+	case 38..<55:   return .yellow
+	case 55..<170:  return .green
 	case 170..<260: return .blue
 	case 260..<330: return .purple
 	case 330...360: return .red
