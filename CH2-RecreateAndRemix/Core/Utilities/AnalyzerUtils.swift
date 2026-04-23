@@ -9,7 +9,7 @@ import Foundation
 import SwiftUI
 import simd
 
-nonisolated func analyzeImage(image: UIImage, clusters: Int = 5, chromaDifferenceTreshold: Float = 5.0, minCoveragePercentage: Float = 0.15) -> (category: PhotoCategory, colorPaletteHex: [String]) {
+nonisolated func analyzeImage(image: UIImage, clusters: Int = 5, chromaDifferenceTreshold: Float = 5.0, minCoveragePercentage: Float = 0.1) -> (category: PhotoCategory, colorPaletteHex: [String]) {
 	guard let rgbVectors = extractRGBVectors(from: image) else {
 		return (.uncategorized, [])
 	}
