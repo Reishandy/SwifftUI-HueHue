@@ -11,6 +11,8 @@ struct ColorPaletteView: View {
 	let colorPaletteHex: [String]
 	let isFullScreen: Bool
 	
+	@State private var copiedStatuses: [String: Bool] = [:]
+	
 	var body: some View {
 		VStack {
 			Text("Color Palette")
@@ -20,7 +22,6 @@ struct ColorPaletteView: View {
 			
 			ForEach(colorPaletteHex, id: \..self) { colorHex in
 				let shouldUseWhite = shouldUseWhiteText(onHex: colorHex)
-				@State var copied = false
 				// TODO: Animation on copied
 				
 				ZStack {
@@ -44,9 +45,11 @@ struct ColorPaletteView: View {
 						Spacer()
 						
 						VStack(alignment: .trailing) {
-							Button("Copy", systemImage: "document.on.document") {
-								UIPasteboard.general.string = colorHex
-								copied = true
+							HStack {
+								Text(copiedStatuses[colorHex] ?? false ? "Copied" : "Copy")
+								
+								Image(systemName: copiedStatuses[colorHex] ?? false ? "checkmark.circle" : "document.on.document")
+									.contentTransition(.symbolEffect(.replace.magic(fallback: .downUp.byLayer), options: .nonRepeating))
 							}
 							.foregroundStyle(shouldUseWhite ?? false ? .white : .black)
 							.padding(.top, isFullScreen ? 16 : 0)
@@ -74,14 +77,25 @@ struct ColorPaletteView: View {
 					}
 				}
 				.onTapGesture {
-					// For accessability
-					UIPasteboard.general.string = colorHex
-					copied = true
+					copyColorHex(colorHex: colorHex)
 				}
 				.padding(.top, isFullScreen ? 4 : -8)
 			}
 		}
 		.padding()
+	}
+	
+	private func copyColorHex(colorHex: String) {
+		withAnimation {
+			UIPasteboard.general.string = colorHex
+			copiedStatuses[colorHex] = true
+		}
+		
+		DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+			withAnimation {
+				copiedStatuses[colorHex] = false
+			}
+		}
 	}
 }
 

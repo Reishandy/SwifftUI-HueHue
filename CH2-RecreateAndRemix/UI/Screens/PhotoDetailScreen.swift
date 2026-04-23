@@ -53,6 +53,14 @@ struct PhotoDetailScreen: View {
 				.padding(.horizontal)
 				.padding(.vertical, 12)
 				.matchedTransitionSource(id: "sheetSource", in: sheetAnimation)
+				.gesture(
+					DragGesture()
+						.onEnded { value in
+							if value.translation.height < -20 {
+								isSheetPresented = true
+							}
+						}
+				)
 			}
 		}
 		.toolbar(.hidden, for: .tabBar)
