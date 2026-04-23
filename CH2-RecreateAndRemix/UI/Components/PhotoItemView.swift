@@ -19,7 +19,7 @@ struct PhotoItemView: View {
 			if let imageToShow {
 				Image(uiImage: imageToShow)
 					.resizable()
-					.scaledToFill()
+					.aspectRatio(contentMode: assetTargetSize == PHImageManagerMaximumSize ? .fit : .fill)
 			} else {
 				Color.gray.opacity(0.6)
 					.overlay {

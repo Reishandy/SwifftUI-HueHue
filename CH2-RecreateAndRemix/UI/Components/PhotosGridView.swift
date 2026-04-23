@@ -111,7 +111,7 @@ struct PhotosGridView: View {
 					
 					ForEach(photoSources) { photoSource in
 						NavigationLink(
-							destination: DebugScreen(
+							destination: PhotoDetailScreen(
 								photoSource: photoSource,
 								photoMetadata: photoMetadataDict[photoSource.id] ?? PhotoMetadata(
 									phaccessLocalIdentifier: "Placeholder", category: PhotoCategory.uncategorized, colorPaletteHex: []
