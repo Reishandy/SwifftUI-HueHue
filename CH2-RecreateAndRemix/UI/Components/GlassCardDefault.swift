@@ -22,6 +22,9 @@ struct GlassCardDefault: View {
                     .shadow(color: Color.gray, radius: 5)
                     .padding(.top, 100)
                 
+//                GlassCardShapeBlue()
+//                GlassCardShapeYellow()
+                
                 NavigationLink{
                     RecentsScreen()
                 } label:{
@@ -42,6 +45,7 @@ struct GlassCardDefault: View {
         }
     }
 }
+
 
 struct PhotoDisplay: View {
     var body: some View{
@@ -73,5 +77,5 @@ struct PhotoDisplay: View {
 }
 
 #Preview {
-    GlassCardDefault(color: .blue)
+    GlassCardDefault(color: .yellow)
 }

@@ -26,3 +26,55 @@ struct Triangle: Shape{
         .frame(width: 100, height: 100)
         .foregroundStyle(Color.red.opacity(0.5))
 }
+
+struct GlassCardShapeBlue: View{
+    var body: some View{
+        Image("BlueShape2")
+            .resizable()
+            .frame(width: 130, height: 70)
+            .opacity(0.7)
+            .padding(.top, 130)
+            .padding(.leading, 80)
+        
+        Image("BlueShape")
+            .resizable()
+            .frame(width: 50, height: 50)
+            .opacity(0.7)
+            .padding(.top, 120)
+            .padding(.trailing, 200)
+        
+        Image("BlueShape")
+            .resizable()
+            .frame(width: 30, height: 30)
+            .opacity(0.7)
+            .padding(.top, 70)
+            .padding(.trailing, 100)
+    }
+}
+
+
+struct GlassCardShapeYellow: View{
+    var body: some View{
+        Image("YellowShape")
+            .resizable()
+            .frame(width: 100, height: 100)
+            .opacity(0.8)
+            .padding(.top, 100)
+            .padding(.leading, 80)
+        
+        Image("YellowShape")
+            .resizable()
+            .frame(width: 50, height: 50)
+            .opacity(0.8)
+            .padding(.top, 130)
+            .padding(.trailing, 200)
+        
+        Image("YellowShape")
+            .resizable()
+            .frame(width: 40, height: 40)
+            .opacity(0.8)
+            .padding(.top, 150)
+            .padding(.trailing, 50)
+            .rotationEffect(.degrees(45))
+    }
+}
