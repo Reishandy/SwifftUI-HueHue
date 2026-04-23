@@ -16,7 +16,8 @@ struct PhotosGridView: View {
     let photoItemHeight: CGFloat
     
     @State private var shouldPad: Bool = false
-    @State private var position: ScrollPosition = ScrollPosition()
+	@State private var initialScrollDone: Bool = false
+    @State private var scrollPosition: ScrollPosition = ScrollPosition()
     
     private var columns: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: 1), count: columnCount)
@@ -24,21 +25,21 @@ struct PhotosGridView: View {
     private var missingItems: Int {
         (columnCount - (photoSources.count % columnCount)) % columnCount
     }
-    private var triggerIndex: Int {
-        /*
-         We target the 2nd row last column of the item index
-         this will make the trigger item always stays at that
-         2nd row no matter how much the padding is for the 1st row
-         
-         above is for isReversed, if not then we place thre trigger
-         at the 2nd to last row first column.
-         */
-        let targetVisualIndex = isReversed ? (columnCount * 2) - 1 : (photoSources.count - 1) - columnCount - 2
-        let calculatedIndex = isReversed ? targetVisualIndex - missingItems : targetVisualIndex + missingItems
-        
-        // Ensure index out bound not happening
-        return max(0, min(calculatedIndex, photoSources.count - 1))
-    }
+	private var triggerIndex: Int {
+		/*
+		 We target the 2nd row last column of the item index
+		 this will make the trigger item always stays at that
+		 2nd row no matter how much the padding is for the 1st row
+		 
+		 above is for isReversed, if not then we place thre trigger
+		 at the 2nd to last row first column.
+		 */
+		let targetVisualIndex = isReversed ? (columnCount * 2) - 1 : (photoSources.count - 1) - columnCount - 2
+		let calculatedIndex = isReversed ? targetVisualIndex - missingItems : targetVisualIndex + missingItems
+		
+		// Ensure index out bound not happening
+		return max(0, min(calculatedIndex, photoSources.count - 1))
+	}
     
     init(
         photoSources: [PhotoSource],
@@ -115,9 +116,9 @@ struct PhotosGridView: View {
 						// and if passed then draw the category indicator
 						PhotoItemView(
 							photoSource: photoSource,
-							frameHeight: photoItemHeight,
 							assetTargetSize: CGSize(width: 300, height: 300)
 						)
+						.frame(height: photoItemHeight)
 						.id(photoSource)
 						.onAppear {
 							if photoSource == photoSources[triggerIndex] {
@@ -137,18 +138,19 @@ struct PhotosGridView: View {
         .contentMargins(.bottom, 12, for: .scrollContent)
         .contentMargins(.top, 28, for: .scrollContent)
         .padding(.horizontal, 1)
-        .scrollPosition($position)
+        .scrollPosition($scrollPosition)
         .onAppear {
             // Small delay to let lazy grid render first
-            if isReversed {
+            if isReversed && !initialScrollDone {
                 DispatchQueue.main.async {
-                    position.scrollTo(edge: .bottom)
+					scrollPosition.scrollTo(edge: .bottom)
+					initialScrollDone = true
                 }
             }
         }
         .onChange(of: photoSources.count) {
             withAnimation {
-                position.scrollTo(edge: isReversed ? .bottom : .top)
+				scrollPosition.scrollTo(edge: isReversed ? .bottom : .top)
             }
         }
     }

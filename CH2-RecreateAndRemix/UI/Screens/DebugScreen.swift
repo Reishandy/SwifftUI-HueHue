@@ -17,7 +17,7 @@ struct DebugScreen: View {
 	var body: some View {
 		ScrollView {
 			VStack(spacing: 10) {
-				PhotoItemView(photoSource: photoSource, frameHeight: 400)
+				PhotoItemView(photoSource: photoSource)
 				
 				Text(photoMetadata.phaccessLocalIdentifier)
 				

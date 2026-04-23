@@ -13,8 +13,7 @@ struct RecentsScreen: View {
 	@Environment(AppStateManager.self) private var appStateManager
 	
 	@Query private var photoMetadatas: [PhotoMetadata]
-	
-	var categorizedCount: Int {
+	private var categorizedCount: Int {
 		photoMetadatas.filter { $0.category != .uncategorized }.count
 	}
     

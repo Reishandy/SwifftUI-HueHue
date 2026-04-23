@@ -10,7 +10,6 @@ import Photos
 
 struct PhotoItemView: View {
     let photoSource: PhotoSource
-    var frameHeight: CGFloat = 130
     var assetTargetSize: CGSize = PHImageManagerMaximumSize
     
     @State private var imageToShow: UIImage?
@@ -27,7 +26,6 @@ struct PhotoItemView: View {
                     ProgressView()
                 }
             }
-            .frame(height: frameHeight)
             .clipShape(RoundedRectangle(cornerRadius: 4))
             .task {
                 await populateImageToShow()
