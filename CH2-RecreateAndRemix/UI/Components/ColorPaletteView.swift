@@ -22,15 +22,22 @@ struct ColorPaletteView: View {
 			
 			ForEach(colorPaletteHex, id: \..self) { colorHex in
 				let shouldUseWhite = shouldUseWhiteText(onHex: colorHex)
-				// TODO: Animation on copied
+				let color = UIColor(hex: colorHex) ?? UIColor.gray
 				
 				ZStack {
 					RoundedRectangle(cornerRadius: 20)
-						.foregroundStyle(Color(UIColor(hex: colorHex) ?? UIColor.gray))
+						.foregroundStyle(Color(color))
 					
 					HStack() {
 						VStack(alignment: .leading) {
 							if isFullScreen {
+								Text(color.descriptiveName)
+									.foregroundStyle(shouldUseWhite ?? false ? .white : .black)
+									.font(.title3)
+									.bold()
+									.opacity(0.8)
+									.padding(.top, 16)
+								
 								Spacer()
 							}
 							
@@ -101,7 +108,7 @@ struct ColorPaletteView: View {
 
 #Preview {
 	@Previewable @State var isSheetPresented: Bool = true
-	@Previewable @State var currentSheetDetent: PresentationDetent = .medium
+	@Previewable @State var currentSheetDetent: PresentationDetent = .large
 	
 	VStack {
 		Button("toggle sheet") {

@@ -56,7 +56,7 @@ struct PhotoDetailScreen: View {
 				.gesture(
 					DragGesture()
 						.onEnded { value in
-							if value.translation.height < -20 {
+							if value.translation.height < -5 {
 								isSheetPresented = true
 							}
 						}
