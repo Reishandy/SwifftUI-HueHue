@@ -107,7 +107,7 @@ nonisolated func categorizeColor(colorHex: String) -> PhotoCategory {
 		return .brown
 	}
 	
-	if h > 45 && h < 65 && b < 30 {
+	if h > 45 && h < 65 && b < 20 {
 		return .green
 	}
 	
