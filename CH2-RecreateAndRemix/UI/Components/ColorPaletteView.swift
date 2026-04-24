@@ -28,68 +28,11 @@ struct ColorPaletteView: View {
 					.padding(.vertical, 12)
 				
 				ForEach(colorPaletteHex, id: \..self) { colorHex in
-					let shouldUseWhite = shouldUseWhiteText(onHex: colorHex)
-					let color = UIColor(hex: colorHex) ?? UIColor.gray
-					
-					ZStack {
-						RoundedRectangle(cornerRadius: 20)
-							.foregroundStyle(Color(color))
-						
-						HStack() {
-							VStack(alignment: .leading) {
-								if isFullScreen {
-									Text(color.descriptiveName)
-										.foregroundStyle(shouldUseWhite ?? false ? .white : .black)
-										.font(.title3)
-										.bold()
-										.opacity(0.8)
-										.padding(.top, 16)
-									
-									Spacer()
-								}
-								
-								Text(colorHex.uppercased())
-									.font(.title3)
-									.bold()
-									.foregroundStyle(shouldUseWhite ?? false ? .white : .black)
-							}
-							.padding(.leading, 20)
-							.padding(.bottom, isFullScreen ? 14 : 0)
-							
-							Spacer()
-							
-							VStack(alignment: .trailing) {
-								HStack {
-									Text(copiedStatuses[colorHex] ?? false ? "Copied" : "Copy")
-									
-									Image(systemName: copiedStatuses[colorHex] ?? false ? "checkmark.circle" : "document.on.document")
-										.contentTransition(.symbolEffect(.replace.magic(fallback: .downUp.byLayer), options: .nonRepeating))
-								}
-								.foregroundStyle(shouldUseWhite ?? false ? .white : .black)
-								.padding(.top, isFullScreen ? 16 : 0)
-								
-								if isFullScreen {
-									Spacer()
-								}
-								
-								if isFullScreen, let rgb = hexToRGB(colorHex) {
-									Text("RGB(\(rgb.r), \(rgb.g), \(rgb.b))")
-										.font(.caption)
-										.foregroundStyle(shouldUseWhite ?? false ? .white : .black)
-										.opacity(0.8)
-								}
-								
-								if isFullScreen, let cmyk = hexToCMYK(colorHex) {
-									Text("CMYK(\(cmyk.c), \(cmyk.m), \(cmyk.y), \(cmyk.k))")
-										.font(.caption)
-										.foregroundStyle(shouldUseWhite ?? false ? .white : .black)
-										.opacity(0.8)
-								}
-							}
-							.padding(.trailing, 20)
-							.padding(.bottom, isFullScreen ? 14 : 0)
-						}
-					}
+					ColorCardView(
+						colorHex: colorHex,
+						isFullScreen: isFullScreen,
+						isCopied: copiedStatuses[colorHex] ?? false
+					)
 					.onTapGesture {
 						copyColorHex(colorHex: colorHex)
 					}
