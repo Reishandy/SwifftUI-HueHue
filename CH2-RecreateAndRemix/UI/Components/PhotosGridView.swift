@@ -147,6 +147,7 @@ struct PhotosGridView: View {
 					}
 				}
 				.scrollTargetLayout()
+				.padding(.top, isRecents && initialScrollDone ? 120 : 0)
 			}
 		}
 		.contentMargins(.bottom, 12, for: .scrollContent)
@@ -167,6 +168,7 @@ struct PhotosGridView: View {
 				scrollPosition.scrollTo(edge: isRecents ? .bottom : .top)
 			}
 		}
+		.padding(.bottom, isRecents && initialScrollDone ? 80 : 0)
 	}
 }
 
