@@ -67,7 +67,6 @@ struct PhotoDetailScreen: View {
 		.toolbar(isToolbarVisible ? .visible : .hidden, for: .navigationBar, .bottomBar)
 		.statusBarHidden(!isToolbarVisible)
 		.sheet(isPresented: $isSheetPresented) {
-			// TODO: Make this slide able from the button
 			ColorPaletteView(
 				colorPaletteHex: photoMetadata.colorPaletteHex,
 				isFullScreen: currentSheetDetent == .large ? true : false
