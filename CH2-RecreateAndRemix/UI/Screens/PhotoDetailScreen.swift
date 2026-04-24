@@ -54,7 +54,7 @@ struct PhotoDetailScreen: View {
 					}
 					.buttonStyle(.bordered)
 				} message: {
-					Text("This Photo will be reanalyzed and might might produce different color palette and categorized differently, are you sure you want to proceed?")
+					Text("This Photo will be reanalyzed and might produce different color palette and categorized differently, are you sure you want to proceed?")
 				}
 			}
 			
