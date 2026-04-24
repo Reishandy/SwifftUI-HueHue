@@ -67,7 +67,7 @@ struct BlueTitleView:View{
                 .padding(.trailing, 100)
                 .padding(.bottom, 80)
         }
-        .frame(height: 200)
+        .frame(width: 400, height: 200)
     }
 }
 
@@ -106,5 +106,5 @@ struct YellowTitleView:View{
 
 
 #Preview {
-    YellowTitleView()
+    BlueTitleView()
 }

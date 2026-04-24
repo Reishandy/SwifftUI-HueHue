@@ -16,10 +16,6 @@ struct CategoryScreen: View {
     
     var body: some View {
         ZStack(alignment: .top) {
-//            Rectangle()
-//                .frame(height: 200)
-            
-//            RedTitleView()
             
             BlueTitleView()
             
@@ -27,8 +23,9 @@ struct CategoryScreen: View {
                 photoSources: appStateManager.photoSources, photoMetadatas: photoMetadatas, isRecents: false, columnCount: 3
             )
             .padding(.top, 200)
+            
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+//        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
     }
 }
