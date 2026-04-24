@@ -20,6 +20,7 @@ struct ContentView: View {
 	@State private var selectedTab: Tab = .recents // TODO:
 	@State private var isRecentsSelect: Bool = false
 	@State private var selectedPhotos: Set<String> = []
+	@State private var isReanalyzeConfirmationPresented: Bool = false
 	
 	var body: some View {
 		NavigationStack {
@@ -68,28 +69,70 @@ struct ContentView: View {
 					}
 					.sharedBackgroundVisibility(.hidden)
 					
-					ToolbarItem(placement: .topBarTrailing) {
-						if isRecentsSelect {
-							Button("Cancel", systemImage: "xmark") {
-								withAnimation {
-									isRecentsSelect = false
+					if isRecentsSelect {
+						ToolbarItem(placement: .topBarTrailing) {
+							let disabled = selectedPhotos.isEmpty
+							
+							Image(systemName: "arrow.2.squarepath")
+								.opacity(disabled ? 0.3 : 1)
+								.onTapGesture {
+									if !disabled {
+										isReanalyzeConfirmationPresented = true
+									}
+								}
+								.confirmationDialog(
+									"Reanalyze",
+									isPresented: $isReanalyzeConfirmationPresented
+								) {
+									Button("Reanalyze", role: .destructive) {
+										isRecentsSelect = false
+										selectedPhotos = []
+										appStateManager.reCategorizePhotos(localIdentifiers: selectedPhotos)
+									}
+									.buttonStyle(.bordered)
+								} message: {
+									Text("\(selectedPhotos.count) Photo\(selectedPhotos.count > 1 ? "s" : "") will be reanalyzed and might produce different color palette and categorized differently, are you sure you want to proceed?")
+								}
+						}
+						
+						ToolbarSpacer(placement: .topBarTrailing)
+						
+						ToolbarItem(placement: .topBarTrailing) {
+							Menu {
+								Button("Select All") {
+									selectedPhotos = Set(photoMetadatas.map { $0.phaccessLocalIdentifier })
+								}
+								.disabled(selectedPhotos.count == photoMetadatas.count)
+								
+								Button("Select None") {
 									selectedPhotos = []
 								}
+								.disabled(selectedPhotos.isEmpty)
+							} label: {
+								Image(systemName: "ellipsis")
 							}
-							.labelStyle(.iconOnly)
-							.buttonStyle(.glass)
-							.padding(.top, 14)
-						} else {
-							Button("Select") {
-								withAnimation {
-									isRecentsSelect = true
+						}
+						
+						ToolbarItem(placement: .topBarTrailing) {
+							Image(systemName: "xmark")
+								.onTapGesture {
+									withAnimation {
+										isRecentsSelect = false
+										selectedPhotos = []
+									}
 								}
-							}
-							.glassEffect(.clear)
-							.padding(.top, 14)
+						}
+					} else {
+						ToolbarItem(placement: .topBarTrailing) {
+							Text("Select")
+								.padding(10)
+								.onTapGesture {
+									withAnimation {
+										isRecentsSelect = true
+									}
+								}
 						}
 					}
-					.sharedBackgroundVisibility(.hidden)
 					
 					if isRecentsSelect {
 						ToolbarItem(placement: .bottomBar) {

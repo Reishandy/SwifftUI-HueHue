@@ -16,7 +16,6 @@ struct CategoryBadgeView: View {
 			.foregroundStyle(category.color)
 			.shadow(radius: 6)
 			.shadow(radius: 12)
-			.padding([.trailing, .bottom], 6)
 	}
 }
 
