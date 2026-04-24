@@ -157,6 +157,8 @@ struct ContentView: View {
 								Button("Delete Photo", role: .destructive) {
 									Task {
 										let _ = await deletePhotos(localIdentifiers: selectedPhotos.map { $0.self })
+										isRecentsSelect = false
+										selectedPhotos = []
 									}
 								}
 								.buttonStyle(.bordered)
