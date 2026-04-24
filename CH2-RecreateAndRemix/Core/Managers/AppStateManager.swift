@@ -81,6 +81,17 @@ class AppStateManager: NSObject, PHPhotoLibraryChangeObserver {
 		}
 	}
 	
+	func reCategorizePhotos(localIdentifiers: [String]) {
+		Task {
+			do {
+				let localIdSet = Set(localIdentifiers.map { $0.self })
+				try await photoDataWorker.categorizePhotos(localIdentifierToCategorize: localIdSet)
+			} catch {
+				print("> Something went wrong whil recategorizing: \(error)")
+			}
+		}
+	}
+	
 	private func fetchSycnAndCategorizePhotos() async {
 		self.photoSources = await self.fetchPhotos()
 		
