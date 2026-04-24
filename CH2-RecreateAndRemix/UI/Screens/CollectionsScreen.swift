@@ -51,9 +51,46 @@ struct CollectionsScreen: View {
                             }
                             
                             ZStack{
+                                GlassCardDefault(color:.green)
+                                GlassCardShapeGreen()
+                            }
+
+                            ZStack{
                                 GlassCardDefault(color:.blue)
                                 GlassCardShapeBlue()
                             }
+                            
+                            ZStack{
+                                GlassCardDefault(color: .purple)
+                                GlassCardShapePurple()
+                            }
+                            
+                            ZStack{
+                                GlassCardDefault(color: .pink)
+                                GlassCardShapePink()
+                            }
+                            
+                            ZStack{
+                                GlassCardDefault(color: .brown)
+                                GlassCardShapeBrown()
+                            }
+                            
+                            ZStack{
+                                GlassCardDefault(color: .white)
+                                GlassCardShapeWhite()
+                            }
+                            
+                            ZStack{
+                                GlassCardDefault(color: .gray)
+                                GlassCardShapeGray()
+                            }
+                            
+                            ZStack{
+                                GlassCardDefault(color: .black)
+                                GlassCardShapeBlack()
+                                
+                            }
+                            
                             
                             GlassCardDefault(color:.white)
                         }
