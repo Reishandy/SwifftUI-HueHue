@@ -95,5 +95,5 @@ struct CollectionsScreen: View {
 
 
 #Preview {
-    CollectionsScreen()
+	CollectionsScreen()
 }
