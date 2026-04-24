@@ -20,7 +20,7 @@ struct RecentsTitleView: View {
                 .fixedSize()
             
             HStack {
-                Text(isProcessing ? "Categorizing images \(processedImages)/\(totalImages)" : "\(totalImages) Images")
+                Text(isProcessing ? "Categorizing \(processedImages)/\(totalImages)" : "\(totalImages) Images")
                     .opacity(0.6)
                     .fixedSize()
                     .contentTransition(.interpolate)

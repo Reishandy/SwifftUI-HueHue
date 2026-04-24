@@ -51,17 +51,11 @@ actor PhotoDataWorker {
 				sortBy: [SortDescriptor(\.dateAdded)]
 			)
 			descriptor.fetchLimit = 1
-			let metadatas = try modelContext.fetch(descriptor)
 			
+			let metadatas = try modelContext.fetch(descriptor)
 			guard let metadata = metadatas.first else { break }
 			
-			let assets = fetchPHassets(localIdentifiers: [metadata.phaccessLocalIdentifier])
-			guard let asset = assets.first else { continue }
-			
-			let targetSize = CGSize(width: 50, height: 50)
-			guard let image = await fetchImage(asset: asset, targetSize: targetSize) else { continue }
-			
-			let result = analyzeImage(image: image)
+			guard let result = await analyzePhoto(phaccessLocalIdentifier: metadata.phaccessLocalIdentifier) else { continue }
 			
 			metadata.category = result.category
 			metadata.categoryRawValue = result.category.rawValue
@@ -69,5 +63,33 @@ actor PhotoDataWorker {
 			
 			try modelContext.save()
 		}
+	}
+	
+	func resetPhotoMetadatas(localIdentifiers: Set<String>) async throws {
+		let descriptor = FetchDescriptor<PhotoMetadata>(
+			predicate: #Predicate<PhotoMetadata> { photoMetadata in
+				localIdentifiers.contains(photoMetadata.phaccessLocalIdentifier)
+			},
+			sortBy: [SortDescriptor(\.dateAdded)]
+		)
+		let metadatas = try modelContext.fetch(descriptor)
+		
+		for metadata in metadatas {
+			metadata.category = PhotoCategory.uncategorized
+			metadata.categoryRawValue = PhotoCategory.uncategorized.rawValue
+			metadata.colorPaletteHex = []
+		}
+		
+		try modelContext.save()
+	}
+	
+	private func analyzePhoto(phaccessLocalIdentifier: String) async -> (category: PhotoCategory, colorPaletteHex: [String])? {
+		let assets = fetchPHassets(localIdentifiers: [phaccessLocalIdentifier])
+		guard let asset = assets.first else { return nil }
+		
+		let targetSize = CGSize(width: 50, height: 50)
+		guard let image = await fetchImage(asset: asset, targetSize: targetSize) else { return nil }
+		
+		return analyzeImage(image: image)
 	}
 }

@@ -16,10 +16,12 @@ struct PhotosGridView: View {
 	let isRecents: Bool
 	let columnCount: Int
 	let rowCount: Int
-	
+	let isSelect: Bool
+
 	@State private var shouldPad: Bool = false
 	@State private var initialScrollDone: Bool = false
 	@State private var scrollPosition: ScrollPosition = ScrollPosition()
+	@Binding var selectedPhotos: Set<String>
 	
 	private var columns: [GridItem] {
 		Array(repeating: GridItem(.flexible(), spacing: 2), count: columnCount)
@@ -48,14 +50,18 @@ struct PhotosGridView: View {
 		photoMetadatas: [PhotoMetadata],
 		isRecents: Bool,
 		columnCount: Int,
+		isSelect: Bool = false,
+		selectedPhotos: Binding<Set<String>>? = nil
 	) {
 		self.photoSources = isRecents ? photoSources.reversed() : photoSources
 		self.isRecents = isRecents
 		self.columnCount = columnCount
-		self.rowCount = (columnCount * 2) - 1
+		self.rowCount = (columnCount * 2)
 		self.photoMetadataDict = Dictionary(
 			uniqueKeysWithValues: photoMetadatas.map { ($0.phaccessLocalIdentifier, $0) }
 		)
+		self.isSelect = isSelect
+		self._selectedPhotos = selectedPhotos ?? .constant(Set<String>())
 	}
 	
 	var body: some View {
@@ -110,25 +116,45 @@ struct PhotosGridView: View {
 					}
 					
 					ForEach(photoSources) { photoSource in
+						let photoMetadata = photoMetadataDict[photoSource.id] ?? PhotoMetadata(
+							phaccessLocalIdentifier: "Placeholder", category: PhotoCategory.uncategorized, colorPaletteHex: []
+						)
+						let isSelected = selectedPhotos.contains(photoMetadata.phaccessLocalIdentifier)
+						
 						NavigationLink(
 							destination: PhotoDetailScreen(
 								photoSource: photoSource,
-								photoMetadata: photoMetadataDict[photoSource.id] ?? PhotoMetadata(
-									phaccessLocalIdentifier: "Placeholder", category: PhotoCategory.uncategorized, colorPaletteHex: []
-								)
+								photoMetadata: photoMetadata
 							)
 							.navigationTransition(.zoom(sourceID: photoSource.id, in: photoNamespace))
 						) {
-							ZStack(alignment: .bottomTrailing) {
-								PhotoItemView(
-									photoSource: photoSource,
-									assetTargetSize: CGSize(width: 300, height: 300)
-								)
-								.frame(width: cellWidth, height: cellHeight)
-								.clipShape(RoundedRectangle(cornerRadius: 4))
+							ZStack(alignment: .bottomLeading) {
+								ZStack(alignment: .bottomTrailing) {
+									PhotoItemView(
+										photoSource: photoSource,
+										assetTargetSize: CGSize(width: 300, height: 300)
+									)
+									.frame(width: cellWidth, height: cellHeight)
+									.clipShape(RoundedRectangle(cornerRadius: 4))
+									
+									if isRecents, let category = photoMetadataDict[photoSource.id]?.category {
+										CategoryBadgeView(category: category)
+											.padding([.trailing, .bottom], 6)
+									}
+								}
+								.overlay {
+									if isSelected {
+										RoundedRectangle(cornerRadius: 4)
+											.foregroundStyle(.black)
+											.opacity(0.6)
+									}
+								}
 								
-								if isRecents, let category = photoMetadataDict[photoSource.id]?.category {
-									CategoryBadgeView(category: category)
+								if isSelected {
+									Image(systemName: "checkmark.circle.fill")
+										.foregroundStyle(.blue)
+										.font(.title2)
+										.padding([.leading, .bottom], 6)
 								}
 							}
 							.id(photoSource)
@@ -143,6 +169,18 @@ struct PhotosGridView: View {
 								}
 							}
 							.matchedTransitionSource(id: photoSource.id, in: photoNamespace)
+						}
+						.disabled(isSelect)
+						.onTapGesture {
+							if isSelect {
+								withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+									if isSelected {
+										selectedPhotos.remove(photoMetadata.phaccessLocalIdentifier)
+									} else {
+										selectedPhotos.insert(photoMetadata.phaccessLocalIdentifier)
+									}
+								}
+							}
 						}
 					}
 				}

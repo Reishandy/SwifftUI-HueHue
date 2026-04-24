@@ -14,6 +14,8 @@ struct RecentsScreen: View {
 	@Environment(\.horizontalSizeClass) var horizontalSizeClass
 	
 	var photoMetadatas: [PhotoMetadata]
+	var isRecentsSelect: Bool
+	@Binding var selectedPhotos: Set<String>
 	
 	var body: some View {
 		VStack {
@@ -42,7 +44,9 @@ struct RecentsScreen: View {
 						photoSources: appStateManager.photoSources,
 						photoMetadatas: photoMetadatas,
 						isRecents: true,
-						columnCount: horizontalSizeClass == .compact ? 3 : 4
+						columnCount: horizontalSizeClass == .compact ? 3 : 4,
+						isSelect: isRecentsSelect,
+						selectedPhotos: $selectedPhotos
 					)
 				}
 			@unknown default:
@@ -60,14 +64,14 @@ struct RecentsScreen: View {
 	}
 	let previewManager = AppStateManager(photoSourcesOverride: mockPhotos)
 	
-	RecentsScreen(photoMetadatas: [])
+	RecentsScreen(photoMetadatas: [], isRecentsSelect: false, selectedPhotos: .constant(Set<String>()))
 		.environment(previewManager)
 }
 
 #Preview("Access Denied") {
 	let previewManager = AppStateManager()
 	
-	RecentsScreen(photoMetadatas: [])
+	RecentsScreen(photoMetadatas: [], isRecentsSelect: false, selectedPhotos: .constant(Set<String>()))
 		.environment(previewManager)
 }
 
@@ -76,6 +80,6 @@ struct RecentsScreen: View {
 		photoSourcesOverride: []
 	)
 	
-	RecentsScreen(photoMetadatas: [])
+	RecentsScreen(photoMetadatas: [], isRecentsSelect: false, selectedPhotos: .constant(Set<String>()))
 		.environment(previewManager)
 }
