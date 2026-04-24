@@ -34,7 +34,7 @@ struct PhotoDetailScreen: View {
 		.toolbar {
 			ToolbarItem(placement: .principal) {
 				Text(photoMetadata.categoryRawValue.capitalized)
-					.foregroundStyle(photoMetadata.category == .white ? .black : .white)
+					.foregroundStyle(photoMetadata.category == .white || photoMetadata.category == .uncategorized ? .black : .white)
 					.padding(.horizontal)
 					.padding(.vertical, 12)
 					.glassEffect(.clear.tint(photoMetadata.category.color))

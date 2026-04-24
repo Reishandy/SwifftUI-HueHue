@@ -40,20 +40,13 @@ actor PhotoDataWorker {
 		try modelContext.save()
 	}
 	
-	func categorizePhotos(localIdentifierToCategorize: Set<String>? = nil) async throws {
+	func categorizePhotos() async throws {
 		let uncategorizedRawValue = PhotoCategory.uncategorized.rawValue
-		
-		var searchIds = localIdentifierToCategorize ?? []
-		let isFilteringByIds = localIdentifierToCategorize != nil
 		
 		while true {
 			var descriptor = FetchDescriptor<PhotoMetadata>(
 				predicate: #Predicate<PhotoMetadata> { photoMetadata in
-					if isFilteringByIds {
-						return searchIds.contains(photoMetadata.phaccessLocalIdentifier)
-					} else {
-						return photoMetadata.categoryRawValue == uncategorizedRawValue
-					}
+					photoMetadata.categoryRawValue == uncategorizedRawValue
 				},
 				sortBy: [SortDescriptor(\.dateAdded)]
 			)
@@ -69,15 +62,25 @@ actor PhotoDataWorker {
 			metadata.colorPaletteHex = result.colorPaletteHex
 			
 			try modelContext.save()
-			
-			if isFilteringByIds {
-				searchIds.remove(metadata.phaccessLocalIdentifier)
-				
-				if searchIds.isEmpty {
-					break
-				}
-			}
 		}
+	}
+	
+	func resetPhotoMetadatas(localIdentifiers: Set<String>) async throws {
+		let descriptor = FetchDescriptor<PhotoMetadata>(
+			predicate: #Predicate<PhotoMetadata> { photoMetadata in
+				localIdentifiers.contains(photoMetadata.phaccessLocalIdentifier)
+			},
+			sortBy: [SortDescriptor(\.dateAdded)]
+		)
+		let metadatas = try modelContext.fetch(descriptor)
+		
+		for metadata in metadatas {
+			metadata.category = PhotoCategory.uncategorized
+			metadata.categoryRawValue = PhotoCategory.uncategorized.rawValue
+			metadata.colorPaletteHex = []
+		}
+		
+		try modelContext.save()
 	}
 	
 	private func analyzePhoto(phaccessLocalIdentifier: String) async -> (category: PhotoCategory, colorPaletteHex: [String])? {

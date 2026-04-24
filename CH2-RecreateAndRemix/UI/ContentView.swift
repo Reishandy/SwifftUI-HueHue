@@ -71,45 +71,38 @@ struct ContentView: View {
 					
 					if isRecentsSelect {
 						ToolbarItem(placement: .topBarTrailing) {
-							let disabled = selectedPhotos.isEmpty
-							
-							Image(systemName: "arrow.2.squarepath")
-								.opacity(disabled ? 0.3 : 1)
-								.onTapGesture {
-									if !disabled {
-										isReanalyzeConfirmationPresented = true
-									}
-								}
-								.confirmationDialog(
-									"Reanalyze",
-									isPresented: $isReanalyzeConfirmationPresented
-								) {
-									Button("Reanalyze", role: .destructive) {
-										isRecentsSelect = false
-										selectedPhotos = []
-										appStateManager.reCategorizePhotos(localIdentifiers: selectedPhotos)
-									}
-									.buttonStyle(.bordered)
-								} message: {
-									Text("\(selectedPhotos.count) Photo\(selectedPhotos.count > 1 ? "s" : "") will be reanalyzed and might produce different color palette and categorized differently, are you sure you want to proceed?")
-								}
-						}
-						
-						ToolbarSpacer(placement: .topBarTrailing)
-						
-						ToolbarItem(placement: .topBarTrailing) {
 							Menu {
-								Button("Select All") {
+								Button("Select All", systemImage: "square.grid.2x2.fill") {
 									selectedPhotos = Set(photoMetadatas.map { $0.phaccessLocalIdentifier })
 								}
 								.disabled(selectedPhotos.count == photoMetadatas.count)
 								
-								Button("Select None") {
+								Button("Select None", systemImage: "square.grid.2x2") {
 									selectedPhotos = []
+								}
+								.disabled(selectedPhotos.isEmpty)
+								
+								Divider()
+								
+								Button("Reanalyze", systemImage: "arrow.2.squarepath") {
+									isReanalyzeConfirmationPresented = true
 								}
 								.disabled(selectedPhotos.isEmpty)
 							} label: {
 								Image(systemName: "ellipsis")
+							}
+							.confirmationDialog(
+								"Reanalyze",
+								isPresented: $isReanalyzeConfirmationPresented
+							) {
+								Button("Reanalyze", role: .destructive) {
+									appStateManager.reCategorizePhotos(localIdentifiers: selectedPhotos)
+									isRecentsSelect = false
+									selectedPhotos = []
+								}
+								.buttonStyle(.bordered)
+							} message: {
+								Text("\(selectedPhotos.count) Photo\(selectedPhotos.count > 1 ? "s" : "") will be reanalyzed and might produce different color palette and categorized differently, are you sure you want to proceed?")
 							}
 						}
 						
