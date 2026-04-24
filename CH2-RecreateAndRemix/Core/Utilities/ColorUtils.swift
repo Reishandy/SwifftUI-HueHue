@@ -130,3 +130,55 @@ nonisolated func rgbToHex(_ rgb: simd_float3) -> String {
 	
 	return String(format: "#%02X%02X%02X", r, g, b)
 }
+
+nonisolated func hexToRGB(_ hex: String) -> (r: Int, g: Int, b: Int)? {
+	let hexSanitized = hex.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "#", with: "")
+	
+	guard let rgb = Int(hexSanitized, radix: 16), hexSanitized.count == 6 else {
+		return nil
+	}
+	
+	let r = (rgb >> 16) & 0xFF
+	let g = (rgb >> 8) & 0xFF
+	let b = rgb & 0xFF
+	
+	return (r, g, b)
+}
+
+nonisolated func hexToCMYK(_ hex: String) -> (c: Int, m: Int, y: Int, k: Int)? {
+	guard let (r, g, b) = hexToRGB(hex) else {
+		return nil
+	}
+	
+	let rNormalized = Double(r) / 255.0
+	let gNormalized = Double(g) / 255.0
+	let bNormalized = Double(b) / 255.0
+	
+	let k = 1.0 - max(rNormalized, gNormalized, bNormalized)
+	
+	if k == 1.0 {
+		return (c: 0, m: 0, y: 0, k: 1)
+	}
+	
+	let c = (1.0 - rNormalized - k) / (1.0 - k)
+	let m = (1.0 - gNormalized - k) / (1.0 - k)
+	let y = (1.0 - bNormalized - k) / (1.0 - k)
+	
+	return (
+		c: Int(round(c * 100)),
+		m: Int(round(m * 100)),
+		y: Int(round(y * 100)),
+		k: Int(round(k * 100))
+	)
+}
+
+func shouldUseWhiteText(onHex hex: String) -> Bool? {
+	guard let rgb = hexToRGB(hex) else {
+		return nil
+	}
+	
+	let brightness = (Double(rgb.r) * 299.0 + Double(rgb.g) * 587.0 + Double(rgb.b) * 114.0) / 1000.0
+	
+	// Use halfway to determine brightness
+	return brightness < 128.0
+}

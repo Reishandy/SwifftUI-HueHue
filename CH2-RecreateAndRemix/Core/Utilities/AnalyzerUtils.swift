@@ -9,7 +9,7 @@ import Foundation
 import SwiftUI
 import simd
 
-nonisolated func analyzeImage(image: UIImage, clusters: Int = 5, chromaDifferenceTreshold: Float = 5.0, minCoveragePercentage: Float = 0.1) -> (category: PhotoCategory, colorPaletteHex: [String]) {
+nonisolated func analyzeImage(image: UIImage, clusters: Int = 5, chromaDifferenceTreshold: Float = 5.0, minCoveragePercentage: Float = 0.08) -> (category: PhotoCategory, colorPaletteHex: [String]) {
 	guard let rgbVectors = extractRGBVectors(from: image) else {
 		return (.uncategorized, [])
 	}
@@ -79,7 +79,7 @@ nonisolated func categorizeColor(colorHex: String) -> PhotoCategory {
 		return .black
 	}
 	
-	if s < 10.0 && b > 90.0 {
+	if s < 8 && b > 93 {
 		return .white
 	}
 	
@@ -91,23 +91,31 @@ nonisolated func categorizeColor(colorHex: String) -> PhotoCategory {
 		return .pink
 	}
 	
-	if h > 5 && h <= 50 && s < 45 {
+	if h >= 8 && h <= 47 {
+		if h <= 36 && b < 66 && s >= 25 && s < 75 {
+			return .brown
+		}
+		if h <= 45 && s < 35 && b < 96 {
+			return .brown
+		}
+		if h > 36 && h <= 55 && b < 47 {
+			return .brown
+		}
+	}
+	
+	if h < 22 && b < 83 && s >= 15 && s <= 55 {
 		return .brown
 	}
 	
-	if h >= 0 && h <= 40 && b < 70 {
-		return .brown
-	}
-	
-	if h > 40 && h <= 50 && b < 55 {
-		return .brown
+	if h > 45 && h < 65 && b < 20 {
+		return .green
 	}
 	
 	switch h {
-	case 0..<20:    return .red
-	case 20..<35:   return .orange
-	case 35..<60:   return .yellow
-	case 60..<170:  return .green
+	case 0..<15:    return .red
+	case 15..<38:   return .orange
+	case 38..<55:   return .yellow
+	case 55..<170:  return .green
 	case 170..<260: return .blue
 	case 260..<330: return .purple
 	case 330...360: return .red
