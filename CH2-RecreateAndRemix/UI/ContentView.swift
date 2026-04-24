@@ -17,7 +17,7 @@ struct ContentView: View {
 		photoMetadatas.filter { $0.category != .uncategorized }.count
 	}
 	
-	@State private var selectedTab: Tab = .recents // TODO:
+	@State private var selectedTab: Tab = .collections
 	@State private var isRecentsSelect: Bool = false
 	@State private var selectedPhotos: Set<String> = []
 	@State private var isReanalyzeConfirmationPresented: Bool = false

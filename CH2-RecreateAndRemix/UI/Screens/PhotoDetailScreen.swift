@@ -20,6 +20,11 @@ struct PhotoDetailScreen: View {
 	@State private var currentSheetDetent: PresentationDetent = .medium
 	@State private var isReanalyzeConfirmationPresented: Bool = false
 	@State private var isDeleteConfirmationPresented: Bool = false
+	@State private var sharaPreview: Image = Image(systemName: "photo")
+	
+	private var sharablePhoto: SharablePhoto {
+		SharablePhoto(id: photoMetadata.phaccessLocalIdentifier, colorPaletteHex: photoMetadata.colorPaletteHex)
+	}
 	
 	var body: some View {
 		ZStack {
@@ -61,7 +66,13 @@ struct PhotoDetailScreen: View {
 			}
 			
 			ToolbarItem(placement: .bottomBar) {
-				// TODO: Share
+				ShareLink(
+					item: sharablePhoto,
+					preview: SharePreview(
+						"My Color Remix", // TODO: Change
+						image: sharaPreview
+					)
+				)
 			}
 			
 			ToolbarSpacer(placement: .bottomBar)
@@ -121,6 +132,11 @@ struct PhotoDetailScreen: View {
 			)
 			.presentationDetents([.medium, .large], selection: $currentSheetDetent)
 			.navigationTransition(.zoom(sourceID: "sheetSource", in: sheetAnimation))
+		}
+		.task {
+			if let uiImage = await sharablePhoto.renderAsImage(isThumbnail: true) {
+				sharaPreview = Image(uiImage: uiImage)
+			}
 		}
 	}
 }
