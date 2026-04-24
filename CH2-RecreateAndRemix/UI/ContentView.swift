@@ -21,6 +21,7 @@ struct ContentView: View {
 	@State private var isRecentsSelect: Bool = false
 	@State private var selectedPhotos: Set<String> = []
 	@State private var isReanalyzeConfirmationPresented: Bool = false
+	@State private var isDeleteConfirmationPresented: Bool = false
 	
 	var body: some View {
 		NavigationStack {
@@ -129,11 +130,40 @@ struct ContentView: View {
 					
 					if isRecentsSelect {
 						ToolbarItem(placement: .bottomBar) {
+							// TODO: Share
+						}
+						
+						ToolbarSpacer(placement: .bottomBar)
+						
+						ToolbarItem(placement: .bottomBar) {
 							Text("\(selectedPhotos.count) Photo\(selectedPhotos.count > 1 ? "s" : "") Selected")
 								.bold()
 								.fixedSize()
 						}
 						.sharedBackgroundVisibility(.hidden)
+						
+						ToolbarSpacer(placement: .bottomBar)
+						
+						ToolbarItem(placement: .bottomBar) {
+							Button("Delete", systemImage: "trash") {
+								isDeleteConfirmationPresented = true
+							}
+							.labelStyle(.iconOnly)
+							.disabled(selectedPhotos.isEmpty)
+							.confirmationDialog(
+								"Delete",
+								isPresented: $isDeleteConfirmationPresented
+							) {
+								Button("Delete Photo", role: .destructive) {
+									Task {
+										let _ = await deletePhotos(localIdentifiers: selectedPhotos.map { $0.self })
+									}
+								}
+								.buttonStyle(.bordered)
+							} message: {
+								Text("\(selectedPhotos.count) Photo\(selectedPhotos.count > 1 ? "s" : "") will be moved to \"Recently Deleted\", are you sure you want to proceed?")
+							}
+						}
 					}
 				}
 			}
