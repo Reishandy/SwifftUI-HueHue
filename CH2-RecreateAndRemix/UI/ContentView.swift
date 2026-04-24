@@ -130,7 +130,22 @@ struct ContentView: View {
 					
 					if isRecentsSelect {
 						ToolbarItem(placement: .bottomBar) {
-							// TODO: Share
+							ShareLink(
+								items: selectedPhotos.map { localIdentifier in
+									SharablePhoto(
+										id: localIdentifier,
+										colorPaletteHex: photoMetadatas
+											.first(where: { $0.phaccessLocalIdentifier == localIdentifier })?.colorPaletteHex ?? []
+									)
+								},
+								preview: { _ in
+									SharePreview(
+										"My Photo's Colors",
+										image: Image(systemName: "photo.on.rectangle.angled")
+									)
+								}
+							)
+							.disabled(selectedPhotos.isEmpty)
 						}
 						
 						ToolbarSpacer(placement: .bottomBar)

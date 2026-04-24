@@ -69,7 +69,7 @@ struct PhotoDetailScreen: View {
 				ShareLink(
 					item: sharablePhoto,
 					preview: SharePreview(
-						"My Color Remix", // TODO: Change
+						"My Photo's Colors",
 						image: sharaPreview
 					)
 				)
