@@ -16,10 +16,12 @@ struct PhotosGridView: View {
 	let isRecents: Bool
 	let columnCount: Int
 	let rowCount: Int
-	
+	let isSelect: Bool
+
 	@State private var shouldPad: Bool = false
 	@State private var initialScrollDone: Bool = false
 	@State private var scrollPosition: ScrollPosition = ScrollPosition()
+	@Binding var selectedPhotos: Set<String>
 	
 	private var columns: [GridItem] {
 		Array(repeating: GridItem(.flexible(), spacing: 2), count: columnCount)
@@ -48,6 +50,8 @@ struct PhotosGridView: View {
 		photoMetadatas: [PhotoMetadata],
 		isRecents: Bool,
 		columnCount: Int,
+		isSelect: Bool = false,
+		selectedPhotos: Binding<Set<String>>? = nil
 	) {
 		self.photoSources = isRecents ? photoSources.reversed() : photoSources
 		self.isRecents = isRecents
@@ -56,6 +60,8 @@ struct PhotosGridView: View {
 		self.photoMetadataDict = Dictionary(
 			uniqueKeysWithValues: photoMetadatas.map { ($0.phaccessLocalIdentifier, $0) }
 		)
+		self.isSelect = isSelect
+		self._selectedPhotos = selectedPhotos ?? .constant(Set<String>())
 	}
 	
 	var body: some View {
@@ -110,16 +116,19 @@ struct PhotosGridView: View {
 					}
 					
 					ForEach(photoSources) { photoSource in
+						let photoMetadata = photoMetadataDict[photoSource.id] ?? PhotoMetadata(
+							phaccessLocalIdentifier: "Placeholder", category: PhotoCategory.uncategorized, colorPaletteHex: []
+						)
+						
 						NavigationLink(
 							destination: PhotoDetailScreen(
 								photoSource: photoSource,
-								photoMetadata: photoMetadataDict[photoSource.id] ?? PhotoMetadata(
-									phaccessLocalIdentifier: "Placeholder", category: PhotoCategory.uncategorized, colorPaletteHex: []
-								)
+								photoMetadata: photoMetadata
 							)
 							.navigationTransition(.zoom(sourceID: photoSource.id, in: photoNamespace))
 						) {
 							ZStack(alignment: .bottomTrailing) {
+								// TODO: Selected state
 								PhotoItemView(
 									photoSource: photoSource,
 									assetTargetSize: CGSize(width: 300, height: 300)
@@ -143,7 +152,17 @@ struct PhotosGridView: View {
 								}
 							}
 							.matchedTransitionSource(id: photoSource.id, in: photoNamespace)
+							.onTapGesture {
+								if isSelect {
+									if selectedPhotos.contains(photoMetadata.phaccessLocalIdentifier) {
+										selectedPhotos.remove(photoMetadata.phaccessLocalIdentifier)
+									} else {
+										selectedPhotos.insert(photoMetadata.phaccessLocalIdentifier)
+									}
+								}
+							}
 						}
+						.disabled(isSelect)
 					}
 				}
 				.scrollTargetLayout()

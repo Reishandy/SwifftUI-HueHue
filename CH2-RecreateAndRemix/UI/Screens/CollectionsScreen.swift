@@ -12,7 +12,7 @@ struct CollectionsScreen: View {
 		ScrollView {
 			VStack(spacing: 25) {
 				NavigationLink(
-					destination: RecentsScreen(photoMetadatas: [])
+					destination: CollectionsScreen()
 				) {
 					ZStack{
 						GlassCardView(color: .red)
@@ -32,7 +32,7 @@ struct CollectionsScreen: View {
 				}
 				
 				NavigationLink(
-					destination: RecentsScreen(photoMetadatas: [])
+					destination: CollectionsScreen()
 				) {
 					ZStack{
 						GlassCardView(color: .blue)
@@ -41,7 +41,7 @@ struct CollectionsScreen: View {
 				}
 				
 				NavigationLink(
-					destination: RecentsScreen(photoMetadatas: [])
+					destination: CollectionsScreen()
 				) {
 					ZStack{
 						GlassCardView(color: .yellow)
@@ -51,7 +51,7 @@ struct CollectionsScreen: View {
 				
 				
 				NavigationLink(
-					destination: RecentsScreen(photoMetadatas: [])
+					destination: CollectionsScreen()
 				) {
 					ZStack{
 						GlassCardView(color: .white)
