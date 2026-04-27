@@ -37,8 +37,23 @@ struct CategoryScreen: View {
 				.frame(height: 145)
 			
 			groupShapes(for: category)
-				.scaleEffect(1.4)
-				.padding(.top, -100)
+				.scaleEffect(1.35)
+				.padding(.top, -90)
+			
+			HStack {
+				Spacer()
+				
+				Text(category.rawValue.capitalized)
+					.fixedSize()
+					.foregroundStyle(.white.opacity(0.6))
+					.font(.largeTitle)
+					.bold()
+					.shadow(radius: 10)
+					.padding(.top, 90)
+					.padding(.trailing, 20)
+					.multilineTextAlignment(.trailing)
+			}
+			.frame(maxWidth: .infinity)
 		}
 		.ignoresSafeArea()
 	}
@@ -50,7 +65,7 @@ struct CategoryScreen: View {
 	}
 	
 	CategoryScreen(
-		category: .red,
+		category: .blue,
 		photoSources: mockPhotos,
 		photoMetadatas: []
 	)

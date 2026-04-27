@@ -36,7 +36,7 @@ struct PhotoDetailScreen: View {
 			let size = geometry.size
 			
 			ZStack {
-				PhotoItemView(photoSource: photoSource) { loadedSize in
+				PhotoItemView(photoSource: photoSource, isFit: true) { loadedSize in
 					actualImageSize = loadedSize
 				}
 			}

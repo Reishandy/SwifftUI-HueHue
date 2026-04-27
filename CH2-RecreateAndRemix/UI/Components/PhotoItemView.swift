@@ -11,6 +11,7 @@ import Photos
 struct PhotoItemView: View {
 	let photoSource: PhotoSource
 	var assetTargetSize: CGSize = PHImageManagerMaximumSize
+	var isFit: Bool = false
 	var onImageLoaded: ((CGSize) -> Void)? = nil
 	
 	@State private var imageToShow: UIImage?
@@ -20,7 +21,7 @@ struct PhotoItemView: View {
 			if let imageToShow {
 				Image(uiImage: imageToShow)
 					.resizable()
-					.aspectRatio(contentMode: assetTargetSize == PHImageManagerMaximumSize ? .fit : .fill)
+					.aspectRatio(contentMode: isFit ? .fit : .fill)
 			} else {
 				Color.gray.opacity(0.6)
 					.overlay {

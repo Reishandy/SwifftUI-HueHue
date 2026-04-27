@@ -95,18 +95,17 @@ struct GlassCardShapeGray: View{
 		
 		Image("GrayShape")
 			.resizable()
-			.frame(width: 50, height: 45)
-			.opacity(0.7)
-			.padding(.top, 230)
-			.padding(.trailing, 70)
-			.rotationEffect(.degrees(45))
-		
-		Image("GrayShape")
-			.resizable()
 			.frame(width: 35, height: 30)
 			.opacity(0.7)
 			.padding(.top, 50)
 			.padding(.trailing, 130)
+		
+		Image("GrayShape")
+			.resizable()
+			.frame(width: 50, height: 40)
+			.opacity(0.8)
+			.padding(.top, 100)
+			.padding(.trailing, 230)
 	}
 }
 struct GlassCardShapeBrown: View{
@@ -118,21 +117,19 @@ struct GlassCardShapeBrown: View{
 			.padding(.top, 100)
 			.padding(.leading, 70)
 		
-		
-		Image("BrownShape")
-			.resizable()
-			.frame(width: 50, height: 40)
-			.opacity(0.8)
-			.padding(.top, 230)
-			.padding(.trailing, 70)
-			.rotationEffect(.degrees(45))
-		
 		Image("BrownShape")
 			.resizable()
 			.frame(width: 30, height: 20)
 			.opacity(0.8)
 			.padding(.top, 50)
 			.padding(.trailing, 130)
+		
+		Image("BrownShape")
+			.resizable()
+			.frame(width: 50, height: 40)
+			.opacity(0.8)
+			.padding(.top, 100)
+			.padding(.trailing, 230)
 	}
 }
 struct GlassCardShapePink: View{
@@ -312,5 +309,5 @@ struct GlassCardShapeYellow: View{
 }
 
 #Preview{
-    GlassCardShapeYellow()
+    GlassCardShapeBrown()
 }
