@@ -23,6 +23,7 @@ struct ContentView: View {
 	@State private var isReanalyzeConfirmationPresented: Bool = false
 	@State private var isDeleteConfirmationPresented: Bool = false
 	
+
 	var body: some View {
 		NavigationStack {
 			TabView(selection: $selectedTab) {

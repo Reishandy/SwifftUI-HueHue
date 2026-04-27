@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct CategoryHeeaderView:View{
+struct CategoryHeaderView:View{
     var body: some View{
         
     }
