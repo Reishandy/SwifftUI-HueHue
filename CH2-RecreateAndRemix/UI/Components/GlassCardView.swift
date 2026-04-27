@@ -8,15 +8,16 @@
 import SwiftUI
 
 struct GlassCardView: View {
-	var color: Color
-	
+    
+//    var color: Color
+    var category: PhotoCategory
+    
     var body: some View {
-        NavigationStack{
             ZStack{
                 PhotoDisplay()
                 
                 RoundedRectangle(cornerRadius: 20)
-                    .fill(color.opacity(0.5))
+                    .fill(category.color.opacity(0.5))
                     .fill(.ultraThinMaterial.opacity(0.18))
                 
                     .overlay(
@@ -42,7 +43,7 @@ struct GlassCardView: View {
 //                GlassCardShapeWhite()
 //                GlassCardShapeBlack()
                 NavigationLink{
-                    CategoryScreen()
+                    CategoryScreen(category: category)
                 } label:{
                     ZStack{
                         Circle()
@@ -59,7 +60,6 @@ struct GlassCardView: View {
                     .padding(.top, 80)
                 }
             }
-        }
     }
 }
 
@@ -326,5 +326,5 @@ struct PhotoDisplay: View {
 }
 
 #Preview {
-	GlassCardView(color: .red)
+    GlassCardView(category: .blue)
 }

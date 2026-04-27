@@ -11,85 +11,37 @@ struct CollectionsScreen: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 25) {
-                //                            ZStack{
-                //                                GlassCardDefault(color: .red)
-                //                                Triangle()
-                //                                    .frame(width: 110, height: 80)
-                //                                    .foregroundStyle(Color.red.opacity(0.5))
-                //                                    .padding(.leading, 120)
-                //                                    .padding(.top, 120)
-                //
-                //                                Triangle()
-                //                                    .frame(width: 80, height:50)
-                //                                    .foregroundStyle(Color.red.opacity(0.5))
-                //                                    .padding(.leading, 20)
-                //                                    .padding(.top, 150)
-                //
-                //                            }
-                
-                ZStack{
-                    GlassCardView(color: .red)
-                    GlassCardShapeRed()
+                // Loop through all colors except 'uncategorized'
+                ForEach(PhotoCategory.allCases.filter { $0 != .uncategorized }, id: \.self) { cat in
+                    ZStack {
+                        GlassCardView(category: cat)
+                        
+                        // Dynamically pick the shape overlay based on category
+                        groupShapes(for: cat)
+                    }
                 }
-                
-                ZStack{
-                    GlassCardView(color: .orange)
-                    GlassCardShapeOrange()
-                }
-                
-                ZStack{
-                    GlassCardView(color:.yellow)
-                    GlassCardShapeYellow()
-                }
-                
-                ZStack{
-                    GlassCardView(color:.green)
-                    GlassCardShapeGreen()
-                }
-                
-                ZStack{
-                    GlassCardView(color:.blue)
-                    GlassCardShapeBlue()
-                }
-                
-                ZStack{
-                    GlassCardView(color: .purple)
-                    GlassCardShapePurple()
-                }
-                
-                ZStack{
-                    GlassCardView(color: .pink)
-                    GlassCardShapePink()
-                }
-                
-                ZStack{
-                    GlassCardView(color: .brown)
-                    GlassCardShapeBrown()
-                }
-                
-                ZStack{
-                    GlassCardView(color: .white)
-                    GlassCardShapeWhite()
-                }
-                
-                ZStack{
-                    GlassCardView(color: .gray)
-                    GlassCardShapeGray()
-                }
-                
-                ZStack{
-                    GlassCardView(color: .black)
-                    GlassCardShapeBlack()
-                    
-                }
-                
-                
-                GlassCardView(color:.white)
             }
             .padding()
-            .frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity)
+    }
+    
+    // Helper function to return your custom shape views
+    @ViewBuilder
+    func groupShapes(for category: PhotoCategory) -> some View {
+        switch category {
+        case .red: GlassCardShapeRed()
+        case .orange: GlassCardShapeOrange()
+        case .yellow: GlassCardShapeYellow()
+        case .green: GlassCardShapeGreen()
+        case .blue: GlassCardShapeBlue()
+        case .purple: GlassCardShapePurple()
+        case .pink: GlassCardShapePink()
+        case .brown: GlassCardShapeBrown()
+        case .gray: GlassCardShapeGray()
+        case .white: GlassCardShapeWhite()
+        case .black: GlassCardShapeBlack()
+        case .uncategorized: EmptyView()
+        }
     }
 }
 
