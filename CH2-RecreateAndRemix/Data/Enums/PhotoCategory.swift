@@ -9,10 +9,6 @@ import Foundation
 import SwiftUI
 
 enum PhotoCategory : String, Codable, CaseIterable {
-	case black
-	case white
-	case gray
-	case brown
 	case red
 	case pink
 	case orange
@@ -20,6 +16,10 @@ enum PhotoCategory : String, Codable, CaseIterable {
 	case green
 	case blue
 	case purple
+	case brown
+	case black
+	case white
+	case gray
 	case uncategorized
 	
 	var color: Color {

@@ -40,8 +40,7 @@ struct SharablePhotoView: View {
 			
 			Spacer()
 			
-			// TODO: Change App Name
-			Text("App Name")
+			Text("HueHue")
 				.foregroundStyle(.black.opacity(0.5))
 		}
 		.frame(maxWidth: .infinity)

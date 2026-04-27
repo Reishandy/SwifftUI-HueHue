@@ -9,43 +9,49 @@ import SwiftUI
 import SwiftData
 
 struct CategoryScreen: View {
-    let category: PhotoCategory
-    
-    // This fetches ALL photos from SwiftData
-    @Query private var allPhotos: [PhotoMetadata]
-    
-    // This computes the filtered list based on the selected category
-    var filteredPhotos: [PhotoMetadata] {
-        allPhotos.filter { $0.category == category }
-    }
-    
-    var body: some View {
-        ScrollView {
-            if filteredPhotos.isEmpty {
-                ContentUnavailableView("No Photos",
-                                       systemImage: category.symbol,
-                                       description: Text("No images found for the \(category.rawValue) category."))
-            } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 100))], spacing: 2) {
-                    ForEach(filteredPhotos) { photo in
-                        if let asset = fetchPHassets(localIdentifiers: [photo.phaccessLocalIdentifier]).first {
-                                                    PhotoItemView(photoSource: .real(asset))
-                                                } else {
-                                                    // Shows a subtle box if the photo is missing from the phone library
-                                                    Rectangle()
-                                                        .fill(.gray.opacity(0.1))
-                                                        .aspectRatio(1, contentMode: .fill)
-                                                }
-                    }
-                }
-                .padding(2)
-            }
-        }
-        .navigationBarTitleDisplayMode(.inline)
-    }
+	let category: PhotoCategory
+	let photoSources: [PhotoSource]
+	let photoMetadatas: [PhotoMetadata]
+	
+	var body: some View {
+		ZStack(alignment: .top) {
+			if photoSources.isEmpty {
+				ContentUnavailableView(
+					"No Photos",
+					systemImage: "photo.on.rectangle.angled",
+					description: Text("No images found for \(category.rawValue.capitalized) category, take a picture with this color or wait for the categorization!.")
+				)
+			} else {
+				PhotosGridView(
+					photoSources: photoSources,
+					photoMetadatas: photoMetadatas,
+					isRecents: false,
+					columnCount: 3
+				)
+			}
+			
+			Rectangle()
+				.fill(category.color.opacity(0.5))
+				.fill(.ultraThinMaterial.opacity(0.18))
+				.shadow(radius: 10)
+				.frame(height: 145)
+			
+			groupShapes(for: category)
+				.scaleEffect(1.4)
+				.padding(.top, -100)
+		}
+		.ignoresSafeArea()
+	}
 }
 
 #Preview {
-    CategoryScreen(category: .purple)
-        .modelContainer(for: PhotoMetadata.self, inMemory:true)
+	let mockPhotos = (1...91).map { id in
+		PhotoSource.dummy(UIImage(named: "placeholder")!, String(id))
+	}
+	
+	CategoryScreen(
+		category: .red,
+		photoSources: mockPhotos,
+		photoMetadatas: []
+	)
 }

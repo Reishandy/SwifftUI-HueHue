@@ -27,7 +27,10 @@ struct ContentView: View {
 	var body: some View {
 		NavigationStack {
 			TabView(selection: $selectedTab) {
-				CollectionsScreen()
+				CollectionsScreen(
+					photoSources: appStateManager.photoSources,
+					photoMetadatas: photoMetadatas,
+				)
 					.tag(Tab.collections)
 					.tabItem {
 						VStack {
