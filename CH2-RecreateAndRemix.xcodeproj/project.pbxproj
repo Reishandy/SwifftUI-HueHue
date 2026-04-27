@@ -272,6 +272,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "CH2-RecreateAndRemix/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = HueHue;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need access to your photos to display and categorize them in our custom gallery.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -308,6 +309,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "CH2-RecreateAndRemix/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = HueHue;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need access to your photos to display and categorize them in our custom gallery.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

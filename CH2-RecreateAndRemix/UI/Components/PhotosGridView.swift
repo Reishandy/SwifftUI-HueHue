@@ -44,6 +44,9 @@ struct PhotosGridView: View {
 		// Ensure index out bound not happening
 		return max(0, min(calculatedIndex, photoSources.count - 1))
 	}
+	private var safeToPad: Bool {
+		photoSources.count > (columnCount * rowCount) + columnCount
+	}
 	
 	init(
 		photoSources: [PhotoSource],
@@ -108,7 +111,7 @@ struct PhotosGridView: View {
 					 
 					 ^ Rei
 					 */
-					if missingItems > 0 && shouldPad {
+					if missingItems > 0 && shouldPad && safeToPad {
 						ForEach(0..<missingItems, id: \.self) { _ in
 							Color.clear
 								.aspectRatio(1, contentMode: .fit)
@@ -185,7 +188,7 @@ struct PhotosGridView: View {
 					}
 				}
 				.scrollTargetLayout()
-				.padding(.top, isRecents && initialScrollDone ? 120 : 0)
+				.padding(.top, 120)
 			}
 		}
 		.contentMargins(.bottom, 12, for: .scrollContent)
