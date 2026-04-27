@@ -17,7 +17,7 @@ struct ContentView: View {
 		photoMetadatas.filter { $0.category != .uncategorized }.count
 	}
 	
-	@State private var selectedTab: Tab = .recents // TODO:
+	@State private var selectedTab: Tab = .collections
 	@State private var isRecentsSelect: Bool = false
 	@State private var selectedPhotos: Set<String> = []
 	@State private var isReanalyzeConfirmationPresented: Bool = false
@@ -131,7 +131,22 @@ struct ContentView: View {
 					
 					if isRecentsSelect {
 						ToolbarItem(placement: .bottomBar) {
-							// TODO: Share
+							ShareLink(
+								items: selectedPhotos.map { localIdentifier in
+									SharablePhoto(
+										id: localIdentifier,
+										colorPaletteHex: photoMetadatas
+											.first(where: { $0.phaccessLocalIdentifier == localIdentifier })?.colorPaletteHex ?? []
+									)
+								},
+								preview: { _ in
+									SharePreview(
+										"My Photo's Colors",
+										image: Image(systemName: "photo.on.rectangle.angled")
+									)
+								}
+							)
+							.disabled(selectedPhotos.isEmpty)
 						}
 						
 						ToolbarSpacer(placement: .bottomBar)
