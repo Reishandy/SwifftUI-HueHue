@@ -21,23 +21,105 @@ struct PhotoDetailScreen: View {
 	@State private var isReanalyzeConfirmationPresented: Bool = false
 	@State private var isDeleteConfirmationPresented: Bool = false
 	@State private var sharaPreview: Image = Image(systemName: "photo")
+	@State private var currentZoom: CGFloat = 0.0
+	@State private var totalZoom: CGFloat = 1.0
+	@State private var currentOffset: CGSize = .zero
+	@State private var totalOffset: CGSize = .zero
+	@State private var actualImageSize: CGSize = .zero
 	
 	private var sharablePhoto: SharablePhoto {
 		SharablePhoto(id: photoMetadata.phaccessLocalIdentifier, colorPaletteHex: photoMetadata.colorPaletteHex)
 	}
 	
 	var body: some View {
-		ZStack {
-			PhotoItemView(photoSource: photoSource)
+		GeometryReader { geometry in
+			let size = geometry.size
+			
+			ZStack {
+				PhotoItemView(photoSource: photoSource) { loadedSize in
+					actualImageSize = loadedSize
+				}
+			}
+			.frame(maxWidth: .infinity, maxHeight: .infinity)
+			.contentShape(Rectangle())
+			.ignoresSafeArea()
+			.scaleEffect(totalZoom + currentZoom)
+			.offset(x: totalOffset.width + currentOffset.width,
+					y: totalOffset.height + currentOffset.height)
+			.onTapGesture {
+				withAnimation(.easeInOut(duration: 2)) {
+					isToolbarVisible.toggle()
+				}
+			}
+			.onTapGesture(count: 2) {
+				withAnimation(.spring()) {
+					if totalZoom > 1.0 {
+						totalZoom = 1.0
+						totalOffset = .zero
+						currentOffset = .zero
+					} else {
+						totalZoom = 3.0
+					}
+				}
+			}
+			.gesture(
+				MagnifyGesture()
+					.onChanged { value in
+						currentZoom = value.magnification - 1
+					}
+					.onEnded { value in
+						if totalZoom + currentZoom < 1.0 {
+							withAnimation(.spring()) {
+								totalZoom = 1.0
+								currentOffset = .zero
+								totalOffset = .zero
+							}
+						} else {
+							totalZoom += currentZoom
+						}
+						currentZoom = 0
+					}
+			)
+			.simultaneousGesture(
+				DragGesture()
+					.onChanged { value in
+						if (totalZoom + currentZoom) > 1.0 {
+							currentOffset = value.translation
+						}
+					}
+					.onEnded { value in
+						totalOffset.height += currentOffset.height
+						totalOffset.width += currentOffset.width
+						currentOffset = .zero
+						
+						let currentScale = totalZoom + currentZoom
+						var renderedWidth = size.width
+						var renderedHeight = size.height
+						
+						if actualImageSize.width > 0 && actualImageSize.height > 0 {
+							let widthRatio = size.width / actualImageSize.width
+							let heightRatio = size.height / actualImageSize.height
+							let fitScale = min(widthRatio, heightRatio)
+							
+							renderedWidth = actualImageSize.width * fitScale
+							renderedHeight = actualImageSize.height * fitScale
+						}
+						
+						let scaledWidth = renderedWidth * currentScale
+						let scaledHeight = renderedHeight * currentScale
+					
+						let maxX = max(0, (scaledWidth - size.width) / 2)
+						let maxY = max(0, (scaledHeight - size.height) / 2)
+						
+						withAnimation(.spring()) {
+							totalOffset.width = min(max(totalOffset.width, -maxX), maxX)
+							totalOffset.height = min(max(totalOffset.height, -maxY), maxY)
+						}
+					}
+			)
 		}
 		.frame(maxWidth: .infinity, maxHeight: .infinity)
-		.contentShape(Rectangle())
 		.ignoresSafeArea()
-		.onTapGesture {
-			withAnimation(.easeInOut(duration: 2)) {
-				isToolbarVisible.toggle()
-			}
-		}
 		.toolbar {
 			ToolbarItem(placement: .principal) {
 				Text(photoMetadata.categoryRawValue.capitalized)

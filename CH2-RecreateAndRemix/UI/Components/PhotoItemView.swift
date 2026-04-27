@@ -11,6 +11,7 @@ import Photos
 struct PhotoItemView: View {
 	let photoSource: PhotoSource
 	var assetTargetSize: CGSize = PHImageManagerMaximumSize
+	var onImageLoaded: ((CGSize) -> Void)? = nil
 	
 	@State private var imageToShow: UIImage?
 	
@@ -42,6 +43,10 @@ struct PhotoItemView: View {
 			)
 		case .dummy(let uiImage, _):
 			self.imageToShow = uiImage
+		}
+		
+		if let size = self.imageToShow?.size {
+			onImageLoaded?(size)
 		}
 	}
 }
