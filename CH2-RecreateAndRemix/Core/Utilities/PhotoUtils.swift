@@ -28,14 +28,14 @@ nonisolated func fetchPHassets(localIdentifiers: [String]? = nil) -> [PHAsset] {
 }
 
 nonisolated func fetchImage(
-    asset: PHAsset,
-    targetSize: CGSize
+	asset: PHAsset,
+	targetSize: CGSize
 ) async -> UIImage? {
-    let manager = PHImageManager.default()
-    let options = PHImageRequestOptions()
-    options.isNetworkAccessAllowed = true // iCloud support so that can fetch
+	let manager = PHImageManager.default()
+	let options = PHImageRequestOptions()
+	options.isNetworkAccessAllowed = true // iCloud support so that can fetch
 	options.deliveryMode = .highQualityFormat
-    
+	
 	return await withCheckedContinuation { continuation in
 		var didResume = false
 		
@@ -50,5 +50,20 @@ nonisolated func fetchImage(
 				continuation.resume(returning: result)
 			}
 		}
+	}
+}
+
+nonisolated func deletePhotos(localIdentifiers: [String]) async -> Bool {
+	let assets = fetchPHassets(localIdentifiers: localIdentifiers)
+	
+	do {
+		try await PHPhotoLibrary.shared().performChanges {
+			PHAssetChangeRequest.deleteAssets(assets as NSArray)
+		}
+		
+		return true
+	} catch {
+		print("Error or user cancelled: \(error)")
+		return false
 	}
 }

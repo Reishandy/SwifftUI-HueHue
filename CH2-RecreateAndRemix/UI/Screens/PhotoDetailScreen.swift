@@ -9,6 +9,7 @@ import SwiftUI
 
 struct PhotoDetailScreen: View {
 	@Environment(AppStateManager.self) private var appStateManager
+	@Environment(\.dismiss) var dismiss
 	
 	let photoSource: PhotoSource
 	let photoMetadata: PhotoMetadata
@@ -18,6 +19,7 @@ struct PhotoDetailScreen: View {
 	@State private var isToolbarVisible: Bool = true
 	@State private var currentSheetDetent: PresentationDetent = .medium
 	@State private var isReanalyzeConfirmationPresented: Bool = false
+	@State private var isDeleteConfirmationPresented: Bool = false
 	
 	var body: some View {
 		ZStack {
@@ -59,6 +61,12 @@ struct PhotoDetailScreen: View {
 			}
 			
 			ToolbarItem(placement: .bottomBar) {
+				// TODO: Share
+			}
+			
+			ToolbarSpacer(placement: .bottomBar)
+			
+			ToolbarItem(placement: .bottomBar) {
 				Button {
 					isSheetPresented = true
 				} label: {
@@ -77,6 +85,30 @@ struct PhotoDetailScreen: View {
 							}
 						}
 				)
+			}
+			
+			ToolbarSpacer(placement: .bottomBar)
+			
+			ToolbarItem(placement: .bottomBar) {
+				Button("Delete", systemImage: "trash") {
+					isDeleteConfirmationPresented = true
+				}
+				.labelStyle(.iconOnly)
+				.confirmationDialog(
+					"Delete",
+					isPresented: $isDeleteConfirmationPresented
+				) {
+					Button("Delete Photo", role: .destructive) {
+						Task {
+							if await deletePhotos(localIdentifiers: [photoMetadata.phaccessLocalIdentifier]) {
+								dismiss()
+							}
+						}
+					}
+					.buttonStyle(.bordered)
+				} message: {
+					Text("This Photo will be moved to \"Recently Deleted\", are you sure you want to proceed?")
+				}
 			}
 		}
 		.toolbar(.hidden, for: .tabBar)
