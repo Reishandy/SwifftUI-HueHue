@@ -34,4 +34,4 @@ HueHue is built using native frameworks to ensure a high-performance experience:
 
 ## Authors
 
-Developed by Reishandy and Keiko.
+Developed by [Reishandy](https://github.com/Reishandy) and [keikoserah](https://github.com/keikoserah).
